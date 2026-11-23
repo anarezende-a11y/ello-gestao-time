@@ -1783,7 +1783,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 13/11 · 14h00</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 23/11 · 13h50</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -5775,7 +5775,7 @@ function meuNome() {
   const u = window.APPAUTH && window.APPAUTH.usuarioAtual; if (!u) return 'Alguém';
   if (u.role === 'admin') return 'Ana';
   const n = String(u.nome || String(u.email||'').split('@')[0]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const ach = MEMBROS.find(m => n.indexOf(m.toLowerCase()) === 0);
+  const ach = MEMBROS.find(m => n === m.toLowerCase()) || MEMBROS.filter(m => n.indexOf(m.toLowerCase()) === 0).sort((x, y) => y.length - x.length)[0];
   return ach || (n.charAt(0).toUpperCase() + n.slice(1));
 }
 function renderComentarios() {
@@ -8370,7 +8370,7 @@ function carregar() {
 }
 
 function normalizarNome(s) {
-  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[._\d]+/g, '');
+  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s._\d]+/g, '');
 }
 
 function meuNome(user) {
@@ -8378,10 +8378,10 @@ function meuNome(user) {
   const candidatos = [user.nome, user.email ? user.email.split('@')[0] : ''].filter(Boolean);
   for (const c of candidatos) {
     const norm = normalizarNome(c);
-    const m = MEMBROS.find(x => {
-      const xn = normalizarNome(x);
-      return xn === norm || norm.startsWith(xn) || xn.startsWith(norm);
-    });
+    /* nome exato primeiro; depois o mais longo que bate (evita "Felipe Spezza" virar "Felipe") */
+    const m = MEMBROS.find(x => normalizarNome(x) === norm)
+      || MEMBROS.filter(x => { const xn = normalizarNome(x); return norm.startsWith(xn) || xn.startsWith(norm); })
+           .sort((a, b) => normalizarNome(b).length - normalizarNome(a).length)[0];
     if (m) return m;
   }
   return null;
@@ -8821,7 +8821,7 @@ function carregar() {
 }
 
 function normalizarNome(s) {
-  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[._\d]+/g, '');
+  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s._\d]+/g, '');
 }
 
 function meuNome(user) {
@@ -8829,10 +8829,10 @@ function meuNome(user) {
   const candidatos = [user.nome, user.email ? user.email.split('@')[0] : ''].filter(Boolean);
   for (const c of candidatos) {
     const norm = normalizarNome(c);
-    const m = MEMBROS.find(x => {
-      const xn = normalizarNome(x);
-      return xn === norm || norm.startsWith(xn) || xn.startsWith(norm);
-    });
+    /* nome exato primeiro; depois o mais longo que bate (evita "Felipe Spezza" virar "Felipe") */
+    const m = MEMBROS.find(x => normalizarNome(x) === norm)
+      || MEMBROS.filter(x => { const xn = normalizarNome(x); return norm.startsWith(xn) || xn.startsWith(norm); })
+           .sort((a, b) => normalizarNome(b).length - normalizarNome(a).length)[0];
     if (m) return m;
   }
   return null;
@@ -9056,7 +9056,7 @@ function formatarDataHora(ts) {
 }
 
 function normalizarNome(s) {
-  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[._\d]+/g, '');
+  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s._\d]+/g, '');
 }
 
 function ehMesmaPessoa(nomeAlvo, user) {
@@ -10714,7 +10714,7 @@ function escapeHTML(s) {
 }
 
 function normalizarNome(s) {
-  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[._\d]+/g, '');
+  return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s._\d]+/g, '');
 }
 
 function meuNome(user) {
@@ -10722,10 +10722,10 @@ function meuNome(user) {
   const candidatos = [user.nome, user.email ? user.email.split('@')[0] : ''].filter(Boolean);
   for (const c of candidatos) {
     const norm = normalizarNome(c);
-    const m = MEMBROS.find(x => {
-      const xn = normalizarNome(x);
-      return xn === norm || norm.startsWith(xn) || xn.startsWith(norm);
-    });
+    /* nome exato primeiro; depois o mais longo que bate (evita "Felipe Spezza" virar "Felipe") */
+    const m = MEMBROS.find(x => normalizarNome(x) === norm)
+      || MEMBROS.filter(x => { const xn = normalizarNome(x); return norm.startsWith(xn) || xn.startsWith(norm); })
+           .sort((a, b) => normalizarNome(b).length - normalizarNome(a).length)[0];
     if (m) return m;
   }
   return null;
@@ -13211,7 +13211,7 @@ function desenharPP(){
 }
 function lerPP(){ document.querySelectorAll('#dly_pp textarea[data-n]').forEach(t => { const v = t.value.trim(); if(v) porPessoa[t.dataset.n] = v; else delete porPessoa[t.dataset.n]; }); }
 const normN = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-function acharPessoa(nome){ const k = normN(nome); return PESSOAS.find(p => normN(p) === k) || PESSOAS.find(p => k.startsWith(normN(p)) || normN(p).startsWith(k)) || (/(luiz|mariano)/.test(k) ? 'Kuka' : null); }
+function acharPessoa(nome){ const k = normN(nome); return PESSOAS.find(p => normN(p) === k) || PESSOAS.filter(p => k.startsWith(normN(p)) || normN(p).startsWith(k)).sort((x, y) => normN(y).length - normN(x).length)[0] || (/(luiz|mariano)/.test(k) ? 'Kuka' : null); }
 function listaTexto(v){ return Array.isArray(v) ? v.map(x => typeof x === 'string' ? '• '+x : '• '+[x.responsavel?('['+x.responsavel+']'):'', x.texto||x.combinado||'', x.prazo?('(até '+x.prazo+')'):''].filter(Boolean).join(' ')).join('\n') : String(v||''); }
 function importar(){
   const msg = document.getElementById('dly_imp_msg'); const raw = document.getElementById('dly_imp_txt').value;
@@ -14892,7 +14892,7 @@ function U(){ return window.APPAUTH&&window.APPAUTH.usuarioAtual; }
 function adm(){ var u=U(); return !!u&&u.role==='admin'; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function norm(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
-function eu(){ var u=U(); if(!u) return null; var l=norm(u.nome||String(u.email||'').split('@')[0]); var a=PESSOAS.filter(function(p){ return l.indexOf(norm(p.n))===0; })[0]; return a?a.n:null; }
+function eu(){ var u=U(); if(!u) return null; var l=norm(u.nome||String(u.email||'').split('@')[0]); var a=PESSOAS.filter(function(p){ return l.indexOf(norm(p.n))===0; }).sort(function(x,y){ return norm(y.n).length-norm(x.n).length; })[0]; return a?a.n:null; }
 function pessoa(n){ return PESSOAS.filter(function(p){return p.n===n;})[0]; }
 function docRef(n){ return window.fb.doc(window.fb.db,'shared_data','podio_'+norm(n)); }
 function cfgRef(){ return window.fb.doc(window.fb.db,'shared_data','podio_config'); }
