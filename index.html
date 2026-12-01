@@ -1070,6 +1070,17 @@ body {
 #view_checklist[data-tema] .check-notas textarea:focus { border-color:var(--chk-line); }
 #view_checklist[data-tema] .el-dot { background:var(--chk-strong) !important; box-shadow:none !important; }
 @media print { .tool-checklist .check-stepper-btn, .tool-checklist .check-dateinput, .tool-checklist .check-seletor, .check-venda { display:none!important; } .check-block { break-inside:avoid; } }
+
+.oo-painel{margin-top:6px}.oo-ptop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.oo-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.oo-pcard{text-align:left;border:1px solid var(--border);border-top:4px solid;border-radius:14px;background:var(--card,rgba(255,255,255,.05));padding:14px;cursor:pointer;color:var(--text);font:inherit;display:flex;flex-direction:column;gap:6px}
+.oo-pcard:hover{border-color:var(--laranja,#FD7400)}
+.oo-ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.oo-ph b{font-size:16px}.oo-st{font-size:11.5px;font-weight:800;width:100%}
+.oo-av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff}
+.oo-pl{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}.oo-pl span{color:var(--muted)}
+.oo-rx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.oo-rx-k{border:1px solid var(--border);border-radius:11px;padding:9px 10px;background:rgba(255,255,255,.03)}.oo-rx-k b{display:block;font-size:20px;line-height:1.1}.oo-rx-k span{font-size:11.5px;color:var(--muted)}
+.oo-rx-d{margin-top:10px;padding:10px 12px;border-radius:11px;background:rgba(253,116,0,.08);border:1px solid rgba(253,116,0,.3);font-size:13px;line-height:1.55}.oo-rx-d b{display:block;margin-bottom:3px}
 </style>
 <style id="pv-style">
 /* ===== Módulo Comercial Pós-vendas (CSS escopado em #mod-posvendas) ===== */
@@ -1783,7 +1794,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 23/11 · 13h50</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 14h00</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2411,7 +2422,7 @@ window.IND = (function(){
   }
   function salvarCfg(){ cfgSdr = { nome: document.getElementById('ind_sn').value.trim(), tel: document.getElementById('ind_st').value.trim() }; window.fb.setDoc(ref('indicacoes_cfg'), cfgSdr).then(fechar); }
   window.addEventListener('userAuthed', function(){ ouvir(); });
-  return { render:render, f:f, nova:nova, criar:criar, abrir:abrir, gravar:gravar, mover:mover, apagar:apagar, enviarSdr:enviarSdr, config:config, salvarCfg:salvarCfg, fechar:fechar, tp:tp };
+  return { todas:function(){ return Object.keys(dados).map(function(id){ var x = Object.assign({}, dados[id]); x.id = id; return x; }).filter(function(x){ return x && !x._apagado && x.indicado; }); }, render:render, f:f, nova:nova, criar:criar, abrir:abrir, gravar:gravar, mover:mover, apagar:apagar, enviarSdr:enviarSdr, config:config, salvarCfg:salvarCfg, fechar:fechar, tp:tp };
 })();
 </script>
 
@@ -4596,13 +4607,73 @@ function onPersonChange() {
   }
 }
 
-function emptyStateHTML() {
-  return `<div class="empty-state">
-    <div class="es-icon">🤝</div>
-    <div class="es-title">Selecione um liderado para começar</div>
-    <div class="es-sub">O histórico de conversas fica salvo por pessoa</div>
-  </div>`;
+/* ===== Painel dos One-on-Ones (quinzenal) + Raio-X da quinzena ===== */
+function ooDiasDesde(iso){ if(!iso) return null; return Math.floor((Date.now() - new Date(iso+'T12:00:00').getTime())/86400000); }
+function ooProx(nome, apos){ try { return window.AGENDA && window.AGENDA.proximoOO ? window.AGENDA.proximoOO(nome, apos) : null; } catch(e){ return null; } }
+function ooDataBR(ts){ return ts ? new Date(ts).toLocaleDateString('pt-BR',{weekday:'short', day:'2-digit', month:'2-digit'}) + ' ' + new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : ''; }
+function painelHTML(){
+  try { window.FEED && window.FEED.carregar && window.FEED.carregar(); window.DAILY && window.DAILY.carregar && window.DAILY.carregar(); } catch(e) {}
+  const cards = MEMBROS.filter(m => !m.oculto).map(m => {
+    const convs = getConversas(m.nome).filter(c => c && c.meta_data).sort((a,b) => a.meta_data.localeCompare(b.meta_data));
+    const ult = convs[convs.length-1], dias = ult ? ooDiasDesde(ult.meta_data) : null, prox = ooProx(m.nome);
+    const abertas = ult ? (ult.acoes||[]).filter(a => a && a.texto && !a.done).length : 0;
+    const st = !ult ? ['nunca','Ainda sem 1:1','#8db0b3'] : dias > 16 ? ['atr','Atrasado · '+dias+' dias','#ff6b6b'] : dias > 12 ? ['perto','Vence em breve · '+dias+' dias','#f5a524'] : ['ok','Em dia · há '+dias+' dia'+(dias===1?'':'s'),'#3ee39a'];
+    const pulso = ult && ult.pulso_retencao ? ult.pulso_retencao : null;
+    return `<button type="button" class="oo-pcard" onclick="window.OO.abrirPessoa('${m.nome.replace(/'/g,"\\'")}')" style="border-top-color:${st[2]}">
+      <div class="oo-ph"><span class="oo-av" style="background:${m.cor||'#FD7400'}">${m.ini||m.nome.slice(0,2).toUpperCase()}</span><b>${m.nome}</b><span class="oo-st" style="color:${st[2]}">● ${st[1]}</span></div>
+      <div class="oo-pl"><span>Último</span><b>${ult ? formatDate(ult.meta_data) : '—'}</b></div>
+      <div class="oo-pl"><span>Próximo na agenda</span><b>${prox ? ooDataBR(prox) : '<i style="opacity:.6">não agendado</i>'}</b></div>
+      <div class="oo-pl"><span>Combinados em aberto</span><b style="${abertas?'color:#f5a524':''}">${abertas}</b></div>
+      <div class="oo-pl"><span>Pulso de permanência</span><b>${pulso ? '●'.repeat(pulso)+'<span style="opacity:.25">'+'●'.repeat(5-pulso)+'</span>' : '—'}</b></div>
+    </button>`; }).join('');
+  const atr = MEMBROS.filter(m => { const c = getConversas(m.nome).filter(x=>x&&x.meta_data); if(!c.length) return true; const u = c.map(x=>x.meta_data).sort().pop(); return ooDiasDesde(u) > 16; }).length;
+  return `<div class="oo-painel">
+    <div class="oo-ptop"><div><div class="fh-title">One-on-Ones do time</div><div class="fh-desc">Ritmo quinzenal: cada pessoa tem uma conversa a cada 15 dias. ${atr ? '<b style="color:#ff6b6b">'+atr+' pessoa'+(atr>1?'s':'')+' sem 1:1 há mais de 15 dias.</b>' : '<b style="color:#3ee39a">Todo mundo em dia! 🎉</b>'}</div></div>
+    <button class="btn btn-amber" onclick="mostrarTool('agenda'); setTimeout(function(){ window.AGENDA && window.AGENDA.oneOnes && window.AGENDA.oneOnes(); }, 300)">📅 Ajustar horários na agenda</button></div>
+    <div class="oo-pgrid">${cards}</div></div>`;
 }
+function abrirPessoa(nome){ const sel = document.getElementById('personSelect'); if(sel){ sel.value = nome; onPersonChange(); window.scrollTo({top:0}); } }
+function voltarPainel(){ const sel = document.getElementById('personSelect'); if(sel) sel.value = ''; onPersonChange(); }
+function renderRaioX(conv){
+  const convs = getConversas(pessoaAtual), idx = convs.indexOf(conv);
+  const ant = convs.slice(0, idx).map(c=>c&&c.meta_data).filter(Boolean).sort().pop();
+  const fim = conv.meta_data || new Date().toISOString().slice(0,10);
+  let ini = ant; if(!ini){ const d = new Date(fim+'T12:00:00'); d.setDate(d.getDate()-15); ini = d.toISOString().slice(0,10); }
+  const noPer = iso => iso && iso > ini && iso <= fim;
+  const nome = pessoaAtual, norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  let fbs = []; try { fbs = (window.FEED && window.FEED.lista ? window.FEED.lista() : []).filter(f => f.liderado === nome); } catch(e) {}
+  const fbPer = fbs.filter(f => noPer(f.data)), pend = fbs.filter(f => !f.aceito && !((f.respostas||[]).length) && !f.resposta);
+  const cnt = t => fbPer.filter(f => f.tipo === t).length;
+  let dl = {registros:[], tarefas:[]}; try { dl = window.DAILY && window.DAILY.dados ? window.DAILY.dados() : dl; } catch(e) {}
+  const regs = dl.registros.filter(r => noPer(r.data)), pres = k => regs.filter(r => (r.presenca||{})[nome] === k).length;
+  const hoje = new Date().toISOString().slice(0,10);
+  const tar = dl.tarefas.filter(t => t.responsavel === nome), tAb = tar.filter(t => t.status !== 'feita'), tAt = tAb.filter(t => t.prazo && t.prazo < hoje);
+  const tFeitas = tar.filter(t => t.status === 'feita' && t.concluidaEm && noPer(new Date(t.concluidaEm).toISOString().slice(0,10))).length;
+  let ind = []; try { ind = (window.IND && window.IND.todas ? window.IND.todas() : []).filter(x => norm(x.por) === norm(nome) && x.criadoEm && noPer(new Date(x.criadoEm).toISOString().slice(0,10))); } catch(e) {}
+  const iV = ind.filter(x => x.etapa === 'venda').length, iQ = ind.filter(x => x.tipo === 'quente').length;
+  const ch = (ico, n, t, cor) => `<div class="oo-rx-k"><b${cor?` style="color:${cor}"`:''}>${n}</b><span>${ico} ${t}</span></div>`;
+  const dicas = [];
+  if(cnt('positivo')) dicas.push('👏 Reconhecer: recebeu '+cnt('positivo')+' feedback'+(cnt('positivo')>1?'s':'')+' positivo'+(cnt('positivo')>1?'s':'')+' no período.');
+  if(cnt('melhoria')+cnt('advertencia')) dicas.push('🎯 Conversar sobre '+(cnt('melhoria')+cnt('advertencia'))+' ponto'+((cnt('melhoria')+cnt('advertencia'))>1?'s':'')+' de melhoria/advertência do período.');
+  if(pend.length) dicas.push('⏳ '+pend.length+' feedback'+(pend.length>1?'s':'')+' ainda sem ciência: pedir para dar o aceite.');
+  if(pres('a')) dicas.push('🚫 '+pres('a')+' falta'+(pres('a')>1?'s':'')+' sem justificativa na daily.');
+  if(tAt.length) dicas.push('⚠️ '+tAt.length+' combinado'+(tAt.length>1?'s':'')+' da daily atrasado'+(tAt.length>1?'s':'')+': '+tAt.slice(0,3).map(t=>t.texto).join('; ')+(tAt.length>3?'…':''));
+  if(ind.length) dicas.push('🤝 Fez '+ind.length+' indicação'+(ind.length>1?'ões':'')+(iV?' e '+iV+' virou venda 🎉':'')+'.');
+  else dicas.push('🤝 Nenhuma indicação registrada no período: vale estimular.');
+  return `<div class="section-group oo-rx"><div class="group-header profissional"><div class="group-icon profissional">📊</div><div><div class="group-title">Raio-X da quinzena</div><div class="group-sub">O que a plataforma registrou de ${formatDate(ini)} a ${formatDate(fim)} · use como pauta</div></div></div>
+    <div class="section-block"><div class="oo-rx-g">
+      ${ch('👍', cnt('positivo'), 'feedbacks positivos', cnt('positivo')?'#3ee39a':null)}
+      ${ch('🎯', cnt('melhoria')+cnt('advertencia'), 'pontos de melhoria', (cnt('melhoria')+cnt('advertencia'))?'#ff8a8a':null)}
+      ${ch('⏳', pend.length, 'sem ciência', pend.length?'#f5a524':null)}
+      ${ch('✅', pres('p'), 'dailys presente')}
+      ${ch('🚫', pres('a'), 'faltas na daily', pres('a')?'#ff8a8a':null)}
+      ${ch('📌', tAb.length, 'combinados abertos')}
+      ${ch('⚠️', tAt.length, 'atrasados', tAt.length?'#ff8a8a':null)}
+      ${ch('✔️', tFeitas, 'concluídos')}
+      ${ch('🤝', ind.length, 'indicações'+(iQ?' ('+iQ+' 🔥)':''))}
+    </div>${dicas.length ? '<div class="oo-rx-d"><b>Sugestões de pauta</b>'+dicas.map(d=>'<div>'+d+'</div>').join('')+'</div>' : ''}</div></div>`;
+}
+function emptyStateHTML() { return painelHTML(); }
 
 function novaConversa() {
   const convs = getConversas(pessoaAtual);
@@ -4610,7 +4681,7 @@ function novaConversa() {
   const dataStr = hoje.toISOString().split('T')[0];
   convs.push({
     meta_data: dataStr,
-    conversa_label: '',
+    conversa_label: 'Quinzenal',
     tempo_ca: '',
     mood: null,
     energia: null,
@@ -4632,7 +4703,7 @@ function novaConversa() {
       {resp:'',texto:'',done:false},
       {resp:'',texto:'',done:false},
     ],
-    proxima_data: ''
+    proxima_data: (function(){ const t = ooProx(pessoaAtual, Date.now() + 86400000); if(t) return new Date(t - new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,10); const d = new Date(); d.setDate(d.getDate()+14); return d.toISOString().slice(0,10); })()
   });
   const d = getData();
   d[pessoaAtual] = convs;
@@ -4691,8 +4762,9 @@ function renderForm() {
       <div class="fh-icon">${membro.ini}</div>
       <div>
         <div class="fh-title">One-on-One com ${pessoaAtual}</div>
-        <div class="fh-desc">Uma conversa completa — o profissional e o pessoal, no mesmo lugar</div>
+        <div class="fh-desc">Uma conversa completa — o profissional e o pessoal, no mesmo lugar${(()=>{ const t = ooProx(pessoaAtual); return t ? ' · <b>próximo na agenda: '+ooDataBR(t)+'</b>' : ''; })()}</div>
       </div>
+      <button class="btn btn-ghost" style="margin-left:auto" onclick="window.OO.voltarPainel()">← Painel do time</button>
     </div>
 
     <div class="meta-strip">
@@ -4727,6 +4799,7 @@ function renderForm() {
 
     <div class="form-body">
 
+      ${renderRaioX(conv)}
       ${renderCarryover()}
 
       <div class="section-group">
@@ -5019,6 +5092,8 @@ function exportarPDF() {
 popularSelect();
 
   window.OO.addAcao = addAcao;
+  window.OO.abrirPessoa = abrirPessoa;
+  window.OO.voltarPainel = voltarPainel;
   window.OO.autosave = autosave;
   window.OO.emptyStateHTML = emptyStateHTML;
   window.OO.exportarPDF = exportarPDF;
@@ -8711,6 +8786,7 @@ document.getElementById('feed_liderado').addEventListener('change', () => atuali
 document.getElementById('feed_nivel').addEventListener('change', () => atualizarCampoNivel(false));
 window.FEED.render = render;
 window.FEED.carregar = carregar;
+window.FEED.lista = () => (getData().lista || []);
 window.FEED.filtrarPessoa = filtrarPessoa;
 window.FEED.novoFeedback = novoFeedback;
 window.FEED.registrarAdvertencia = registrarAdvertencia;
@@ -13384,7 +13460,7 @@ function imprimir(){
   el.querySelectorAll('table').forEach(t=>{ t.style.width='100%'; t.style.borderCollapse='collapse'; t.querySelectorAll('th,td').forEach(c=>{ c.style.border='1px solid #ccc'; c.style.padding='6px 8px'; c.style.color='#111'; }); });
   window.print(); setTimeout(()=>{ el.innerHTML=''; }, 500);
 }
-Object.assign(window.DAILY, { waPrevia, waEnviar, waMontar, waTel, carregar: ouvir, ultimaDaily, render, novo, abrir, fechar, salvar, excluir, trocar, todos, aba, imprimir, importar, periodo, navegar, filtrarTar, alternarTarefa, excluirTarefa, novaTarefa, checkTarefas });
+Object.assign(window.DAILY, { dados: () => ({ registros: lista(), tarefas: listaTar() }), waPrevia, waEnviar, waMontar, waTel, carregar: ouvir, ultimaDaily, render, novo, abrir, fechar, salvar, excluir, trocar, todos, aba, imprimir, importar, periodo, navegar, filtrarTar, alternarTarefa, excluirTarefa, novaTarefa, checkTarefas });
 })();
 </script>
 <!-- ===== TEMA ELLO (visual do Dashboard Pós-vendas em toda a plataforma) ===== -->
@@ -15106,7 +15182,7 @@ window.MSG = (function(){
 #agModal .box{max-height:90vh;overflow:auto}
 .rt-row{display:grid;grid-template-columns:22px 1fr 150px 100px 92px 50px;gap:8px;align-items:center;padding:8px 6px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;border-radius:8px}.rt-row input,.rt-row select{padding:6px 8px!important}
 @media(max-width:760px){.rt-row{grid-template-columns:22px 1fr 1fr}}
-.oo-row{display:grid;grid-template-columns:22px 1fr 90px 92px 190px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.oo-row input,.oo-row select{padding:6px 8px!important}
+.oo-row.oo-row2{grid-template-columns:22px 1fr 92px 96px 92px 120px}.oo-row{display:grid;grid-template-columns:22px 1fr 90px 92px 190px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.oo-row input,.oo-row select{padding:6px 8px!important}
 @media(max-width:700px){.ag-c{min-height:54px}.ag-e{display:none}.oo-row{grid-template-columns:22px 1fr 1fr;}.ag-modo{margin-left:0}}
 </style>
 <script>
@@ -15127,7 +15203,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function eu(){ var u=U(); if(!u) return null; if(u.role==='admin') return 'Ana'; var l=norm(u.nome||String(u.email||'').split('@')[0]); return DONOS.filter(function(d){ return d!=='Time'&&d!=='Ana'&&l.indexOf(norm(d))===0; }).sort(function(a,b){ return norm(b).length-norm(a).length; })[0]||null; }
 function ref(d){ return window.fb.doc(window.fb.db,'shared_data','agenda_'+norm(d)); }
 function salvar(d){ var i=document.getElementById('saveInd_agenda'); if(i){ i.textContent='Salvando...'; i.classList.add('show'); } window.fb.setDoc(ref(d),{ev:ev[d]||[],ts:Date.now()}).then(function(){ if(i) i.textContent='✓ Salvo'; }).catch(function(e){ console.error('AGENDA',e); if(i) i.textContent='⚠ Erro ao salvar'; }); }
-function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); render(); },function(){}); }); }
+function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') autoOO15(); render(); },function(){}); }); }
 function fixoTodos(e){ var q=new Date(e.quando), hm=q.getHours()*60+q.getMinutes(), sx=e.rep&&e.rep.dias?e.rep.dias.indexOf(5)>=0:q.getDay()===5;
   return (sx&&hm===990)||(hm===930&&/solar\s*z/i.test(e.titulo||'')); }
 function todosNoFixo(d){ if(!adm()||d==='Time') return; var pes=DONOS.filter(function(x){ return x!=='Time'; }), mud=false;
@@ -15219,41 +15295,60 @@ function choque(p,base,wd,hm,cada,extra){ // 1:1 de 30 min; outros compromissos 
   for(var i=0;i<ds.length;i++){ for(var j=0;j<oc.length;j++){ var t=ds[i], u=oc[j].t, fimU=u+(oc[j].dur||60)*60000; if(t<fimU&&t+30*60000>u) return {quando:u,titulo:oc[j].titulo}; } }
   var q=new Date(ds[0]), hmn=q.getHours()*60+q.getMinutes(); if(hmn<9*60) return {quando:ds[0],titulo:'Daily das 08:30'};
   return null; }
+/* One-on-Ones quinzenais: sextas a partir das 10h, em duas turmas (A nesta sexta, B na próxima) */
+function sextaDe(dt){ var d=new Date(dt); d.setHours(0,0,0,0); d.setDate(d.getDate()+((5-d.getDay()+7)%7)); return d; }
+function planoOO15(pes){
+  var ini=sextaDe(Date.now()+86400000), metade=Math.ceil(pes.length/2), plano={};
+  pes.forEach(function(p,i){ var turma=i<metade?'A':'B', pos=turma==='A'?i:i-metade; plano[p]={turma:turma,wd:5,hm:10*60+30*pos}; });
+  return {ini:isoDia(ini.getTime()),plano:plano};
+}
+function baseTurma(base,turma){ if(turma!=='B') return base; var d=new Date(base+'T00:00:00'); d.setDate(d.getDate()+7); return isoDia(d.getTime()); }
+function eventoOO(p,base,wd,hm,cada){ var d=new Date(datasOO(base,wd,hm,cada,1)[0]); return {id:'oo_'+norm(p)+'_'+Date.now()+Math.random().toString(36).slice(2,5),oo:p,titulo:'One-on-One com '+p,quando:d.getTime(),tipo:'👥',alerta:true,com:[p],rep:{dias:[wd],ate:'',cada:cada},por:'Ana',ts:Date.now()}; }
+function proximoOO(p, apos){ var agora=apos||Date.now(), melhor=null; (ev['Ana']||[]).forEach(function(e){ if(e.oo!==p) return; ocorrencias(e,agora-3600000,agora+70*86400000).forEach(function(t){ var oc=isoDia(t); if(e.feitos&&e.feitos[oc]) return; if(melhor===null||t<melhor) melhor=t; }); }); return melhor; }
+var flagsAg=null, autoFeito=false;
+function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); },function(){}); }
+function autoOO15(){
+  if(autoFeito||!adm()||!flagsAg||flagsAg.oo15||!Object.prototype.hasOwnProperty.call(ev,'Ana')) return;
+  if(!(window.EQUIPE&&window.EQUIPE.carregado)) { setTimeout(autoOO15,800); return; }
+  autoFeito=true;
+  var pes=DONOS.filter(function(x){ return x!=='Time'&&x!=='Ana'; }); if(!pes.length) return;
+  var pl=planoOO15(pes), linhas=[];
+  ev['Ana']=(ev['Ana']||[]).filter(function(e){ return !e.oo; });
+  pes.forEach(function(p){ var x=pl.plano[p], b=baseTurma(pl.ini,x.turma); ev['Ana'].push(eventoOO(p,b,5,x.hm,2)); linhas.push((x.turma==='A'?'1ª':'2ª')+' sexta '+p2(Math.floor(x.hm/60))+':'+p2(x.hm%60)+' – '+p); });
+  salvar('Ana'); window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{oo15:Date.now()},{merge:true});
+  render();
+  setTimeout(function(){ alert('✅ One-on-Ones quinzenais na agenda (sextas, a partir das 10h, 30 min):\n\n'+linhas.join('\n')+'\n\nA 1ª turma começa em '+pl.ini.split('-').reverse().join('/')+' e a 2ª na sexta seguinte, alternando. Para mudar algum horário, use 👥 Agendar One-on-Ones.'); },300);
+}
 function oneOnes(){
   if(!adm()) return; var m=document.getElementById('agModal'); if(m) m.remove();
   var pes=DONOS.filter(function(x){ return x!=='Time'&&x!=='Ana'; });
   var ja={}; (ev['Ana']||[]).forEach(function(e){ if(e.oo) ja[e.oo]=e; });
-  var dias=[[2,'Terça'],[3,'Quarta'],[4,'Quinta'],[1,'Segunda'],[5,'Sexta']];
-  var seg=new Date(); seg.setDate(seg.getDate()+((8-seg.getDay())%7||7)); var ini=isoDia(seg.getTime()), cada0=2;
-  // sugestão sem choque: tarde de ter/qua/qui primeiro, depois manhã, depois segunda
-  var slots=[]; [[2,3,4],[1]].forEach(function(gd){ [14*60,14*60+30,15*60,15*60+30,16*60,10*60,10*60+30,11*60,11*60+30,13*60+30].forEach(function(hm){ gd.forEach(function(wd){ slots.push([wd,hm]); }); }); });
-  var usados=[], sug={};
-  pes.forEach(function(p){ if(ja[p]){ var q=new Date(ja[p].quando); sug[p]=[ja[p].rep.dias[0],q.getHours()*60+q.getMinutes()]; } });
-  pes.forEach(function(p){ if(sug[p]) return; for(var i=0;i<slots.length;i++){ var s=slots[i];
-      var ext=Object.keys(sug).filter(function(k){return sug[k][0]===s[0];}).map(function(k){ return {t:datasOO(ini,sug[k][0],sug[k][1],cada0,1)[0],titulo:'One-on-One com '+k,dur:30}; });
-      if(!choque(p,ini,s[0],s[1],cada0,ext.map(function(x){ return x; }).concat(Object.keys(sug).filter(function(k){return sug[k][0]===s[0];}).reduce(function(a,k){ return a.concat(datasOO(ini,sug[k][0],sug[k][1],cada0,8).map(function(t){ return {t:t,titulo:'One-on-One com '+k,dur:30}; })); },[])))){ sug[p]=s; break; } }
-    if(!sug[p]) sug[p]=[2,17*60]; });
+  var dias=[[5,'Sexta'],[1,'Segunda'],[2,'Terça'],[3,'Quarta'],[4,'Quinta']];
+  var pl=planoOO15(pes), ini=pl.ini, sug={};
+  pes.forEach(function(p){ var e=ja[p];
+    if(e){ var q=new Date(e.quando), wd=e.rep&&e.rep.dias?e.rep.dias[0]:q.getDay(), s0=sextaDe(Date.now()+86400000); var dif=Math.round((sextaDe(e.quando)-s0)/604800000); var turma=(e.rep&&e.rep.cada===2)?(((dif%2)+2)%2?'B':'A'):'A';
+      sug[p]={turma:turma,wd:wd,hm:q.getHours()*60+q.getMinutes()}; }
+    else sug[p]=pl.plano[p]; });
   m=document.createElement('div'); m.id='agModal';
-  m.innerHTML='<div class="box" style="width:min(680px,94vw)"><h3>👥 Agendar One-on-Ones</h3><div style="font-size:12.5px;opacity:.8;line-height:1.5">Cada conversa entra na sua agenda e na da pessoa, com alerta para os dois. A sugestão já desvia dos seus compromissos e dos da pessoa (daily, treinamento de sexta, SolarZ, clientes…). Se algum horário bater, aparece em vermelho.</div>'+
-   '<label>Começar a partir de</label><input type="date" id="oo_ini" value="'+ini+'"><label>Frequência</label><select id="oo_freq"><option value="2">A cada 2 semanas (recomendado)</option><option value="1">Toda semana</option><option value="4">A cada 4 semanas</option></select>'+
-   '<div style="margin-top:6px">'+pes.map(function(p){ var e=ja[p], s=sug[p], hr=p2(Math.floor(s[1]/60))+':'+p2(s[1]%60); return '<div class="oo-row" data-p="'+esc(p)+'"><input type="checkbox" class="oo_c" data-p="'+esc(p)+'" '+(e?'':'checked')+' style="width:auto"><b>'+esc(p)+(e?' <span style="font-size:11px;color:#3ddc84">✓ já agendado</span>':'')+'</b><select class="oo_d">'+dias.map(function(d){ return '<option value="'+d[0]+'"'+(d[0]===s[0]?' selected':'')+'>'+d[1]+'</option>'; }).join('')+'</select><input type="time" class="oo_h" value="'+hr+'"><span class="oo_st" style="font-size:11.5px"></span></div>'; }).join('')+'</div>'+
+  m.innerHTML='<div class="box" style="width:min(720px,94vw)"><h3>👥 One-on-Ones quinzenais</h3><div style="font-size:12.5px;opacity:.8;line-height:1.5">A cada 15 dias, a partir das 10h. O time fica em <b>duas turmas</b> para não cair todo mundo na mesma sexta: a <b>turma A</b> começa na data abaixo e a <b>turma B</b> uma semana depois, alternando. Cada conversa entra na sua agenda e na da pessoa, com alerta.</div>'+
+   '<label>Turma A começa em</label><input type="date" id="oo_ini" value="'+ini+'"><label>Frequência</label><select id="oo_freq"><option value="2">A cada 15 dias (recomendado)</option><option value="1">Toda semana</option><option value="4">A cada 4 semanas</option></select>'+
+   '<div style="margin-top:6px">'+pes.map(function(p){ var e=ja[p], s=sug[p], hr=p2(Math.floor(s.hm/60))+':'+p2(s.hm%60); return '<div class="oo-row oo-row2" data-p="'+esc(p)+'"><input type="checkbox" class="oo_c" '+(e?'':'checked')+' style="width:auto"><b>'+esc(p)+(e?' <span style="font-size:11px;color:#3ddc84">✓ já agendado</span>':'')+'</b><select class="oo_t"><option value="A"'+(s.turma==='A'?' selected':'')+'>Turma A</option><option value="B"'+(s.turma==='B'?' selected':'')+'>Turma B</option></select><select class="oo_d">'+dias.map(function(d){ return '<option value="'+d[0]+'"'+(d[0]===s.wd?' selected':'')+'>'+d[1]+'</option>'; }).join('')+'</select><input type="time" class="oo_h" value="'+hr+'"><span class="oo_st" style="font-size:11.5px"></span></div>'; }).join('')+'</div>'+
    '<div class="bt"><button id="oo_x">Cancelar</button><button class="ok" id="oo_ok">Agendar</button></div></div>';
   document.body.appendChild(m);
-  function linhas(){ return Array.prototype.slice.call(m.querySelectorAll('.oo-row')).map(function(r){ var h=(r.querySelector('.oo_h').value||'14:00').split(':'); return {r:r,p:r.getAttribute('data-p'),on:r.querySelector('.oo_c').checked,wd:+r.querySelector('.oo_d').value,hm:(+h[0])*60+(+h[1])}; }); }
+  function linhas(){ return Array.prototype.slice.call(m.querySelectorAll('.oo-row')).map(function(r){ var h=(r.querySelector('.oo_h').value||'10:00').split(':'); return {r:r,p:r.getAttribute('data-p'),on:r.querySelector('.oo_c').checked,turma:r.querySelector('.oo_t').value,wd:+r.querySelector('.oo_d').value,hm:(+h[0])*60+(+h[1])}; }); }
   function checar(){ var base=document.getElementById('oo_ini').value, cada=+document.getElementById('oo_freq').value, ls=linhas(), ruins=0; if(!base) return 0;
     ls.forEach(function(l){ var st=l.r.querySelector('.oo_st');
-      var outros=ls.filter(function(o){ return o!==l&&o.on; }).reduce(function(a,o){ return a.concat(datasOO(base,o.wd,o.hm,cada,8).map(function(t){ return {t:t,titulo:'One-on-One com '+o.p,dur:30}; })); },[]);
-      var c=choque(l.p,base,l.wd,l.hm,cada,outros);
+      var outros=ls.filter(function(o){ return o!==l&&o.on; }).reduce(function(a,o){ return a.concat(datasOO(baseTurma(base,o.turma),o.wd,o.hm,cada,8).map(function(t){ return {t:t,titulo:'One-on-One com '+o.p,dur:30}; })); },[]);
+      var c=choque(l.p,baseTurma(base,l.turma),l.wd,l.hm,cada,outros);
       if(c&&l.on){ ruins++; l.r.style.background='rgba(255,59,59,.14)'; st.style.color='#ff8a8a'; st.textContent='⚠️ bate com '+c.titulo+' ('+new Date(c.quando).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+hh(c.quando)+')'; }
-      else { l.r.style.background=''; st.style.color='#3ddc84'; st.textContent=l.on?'✓ livre · 30 min':''; } });
+      else { l.r.style.background=''; st.style.color='#3ddc84'; st.textContent=l.on?'✓ 1ª: '+new Date(datasOO(baseTurma(base,l.turma),l.wd,l.hm,cada,1)[0]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''; } });
     return ruins; }
   m.querySelectorAll('select,input').forEach(function(x){ x.addEventListener('change',checar); }); checar();
   document.getElementById('oo_x').onclick=function(){ m.remove(); };
   document.getElementById('oo_ok').onclick=function(){
     var base=document.getElementById('oo_ini').value, cada=+document.getElementById('oo_freq').value, n=0; if(!base){ alert('Escolha a data de início.'); return; }
     var ruins=checar(); if(ruins&&!confirm(ruins+' horário(s) estão batendo com outros compromissos (em vermelho). Agendar mesmo assim?')) return;
-    linhas().forEach(function(l){ if(!l.on) return; var p=l.p, d=new Date(datasOO(base,l.wd,l.hm,cada,1)[0]);
-      ev['Ana']=(ev['Ana']||[]).filter(function(e){ return e.oo!==p; }).concat([{id:'oo_'+norm(p)+'_'+Date.now(),oo:p,titulo:'One-on-One com '+p,quando:d.getTime(),tipo:'👥',alerta:true,com:[p],rep:{dias:[l.wd],ate:'',cada:cada},por:'Ana',ts:Date.now()}]); n++; });
+    linhas().forEach(function(l){ if(!l.on) return; ev['Ana']=(ev['Ana']||[]).filter(function(e){ return e.oo!==l.p; }).concat([eventoOO(l.p,baseTurma(base,l.turma),l.wd,l.hm,cada)]); n++; });
     if(!n){ alert('Marque pelo menos uma pessoa.'); return; }
     salvar('Ana'); m.remove(); escopoVer='meu'; filtroDono='todos'; render(); alert('✅ '+n+' One-on-One'+(n>1?'s agendados':' agendado')+'. Cada pessoa recebe o alerta junto com você.');
   };
@@ -15352,9 +15447,9 @@ function apagar(dn,id,occ){ var x0=(ev[dn]||[]).filter(function(x){return x.id==
   if(!confirm('Apagar este compromisso?')) return; ev[dn]=(ev[dn]||[]).filter(function(e){return e.id!==id;}); salvar(dn); render(); }
 function comoAg(){ var me=eu(), o=[], agora=Date.now(); DONOS.forEach(function(d){ (ev[d]||[]).forEach(function(e){ if(!e.alerta) return; if(!(d===me||d==='Time'||e.por===me||(e.com||[]).indexOf(me)>=0)) return;
   ocorrencias(e,agora-3600000,agora+86400000).forEach(function(t){ var oc=isoDia(t); if(e.rep?(e.feitos&&e.feitos[oc]):e.feito) return; o.push({t:'ag',id:e.rep?e.id+'@'+oc:e.id,cliente:((TIPOS.filter(function(x){return x[0]===e.tipo;})[0]||['',''])[1]||'Compromisso')+': '+e.titulo,de:d==='Time'?'Time todo':d,quando:t,st:'marcado',_ag:true}); }); }); }); return o; }
-function iniciar(){ ouvir(); render(); }
+function iniciar(){ ouvir(); ouvirFlags(); render(); }
 window.addEventListener('userAuthed',iniciar); window.addEventListener('fbReady',iniciar); if(U()) iniciar();
-window.AGENDA.render=render; window.AGENDA.dia=dia; window.AGENDA.mes=mes; window.AGENDA.hoje=hoje; window.AGENDA.filtro=filtro; window.AGENDA.novo=novo; window.AGENDA.apagar=apagar; window.AGENDA.editar=editar; window.AGENDA.visto=visto; window.AGENDA.comoAg=comoAg; window.AGENDA.modo=modo; window.AGENDA.escopo=escopo; window.AGENDA.pdf=pdf; window.AGENDA.oneOnes=oneOnes; window.AGENDA.rotina=rotina;
+window.AGENDA.render=render; window.AGENDA.dia=dia; window.AGENDA.mes=mes; window.AGENDA.hoje=hoje; window.AGENDA.filtro=filtro; window.AGENDA.novo=novo; window.AGENDA.apagar=apagar; window.AGENDA.editar=editar; window.AGENDA.visto=visto; window.AGENDA.comoAg=comoAg; window.AGENDA.modo=modo; window.AGENDA.escopo=escopo; window.AGENDA.pdf=pdf; window.AGENDA.oneOnes=oneOnes; window.AGENDA.rotina=rotina; window.AGENDA.proximoOO=proximoOO;
 })();
 </script>
 
