@@ -1791,6 +1791,9 @@ window.APPAUTH = window.APPAUTH || {};
   <button class="drawer-item" id="di_provas" onclick="mostrarTool('provas')">
     <span class="di-icon">📝</span> Provas
   </button>
+  <button class="drawer-item" id="di_review" onclick="mostrarTool('review')">
+    <span class="di-icon">🔁</span> Ello 360 Review
+  </button>
   <button class="drawer-item" id="di_daily" onclick="mostrarTool('daily')">
     <span class="di-icon">☀️</span> Daily
   </button>
@@ -1802,7 +1805,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 16h00</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 16h30</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -1862,6 +1865,12 @@ window.APPAUTH = window.APPAUTH || {};
         <div class="hc-title">Escolha de Líder</div>
         <div class="hc-desc">Processo de escolha do líder até dezembro: cronograma, placar ponderado, diário de observação e guia de análise.</div>
         <div class="hc-cta">Abrir ferramenta →</div>
+      </button>
+      <button class="home-card c-checklist" onclick="mostrarTool('review')">
+        <div class="hc-icon">🔁</div>
+        <div class="hc-title">Ello 360 Review</div>
+        <div class="hc-desc">Reunião mensal de processos e dificuldades: cada um traz o que trava, e as decisões ficam registradas com responsável e prazo.</div>
+        <div class="hc-cta">Abrir review →</div>
       </button>
       <button class="home-card c-daily" onclick="mostrarTool('daily')">
         <div class="hc-icon">☀️</div>
@@ -2431,6 +2440,149 @@ window.IND = (function(){
   function salvarCfg(){ cfgSdr = { nome: document.getElementById('ind_sn').value.trim(), tel: document.getElementById('ind_st').value.trim() }; window.fb.setDoc(ref('indicacoes_cfg'), cfgSdr).then(fechar); }
   window.addEventListener('userAuthed', function(){ ouvir(); });
   return { todas:function(){ return Object.keys(dados).map(function(id){ var x = Object.assign({}, dados[id]); x.id = id; return x; }).filter(function(x){ return x && !x._apagado && x.indicado; }); }, render:render, f:f, nova:nova, criar:criar, abrir:abrir, gravar:gravar, mover:mover, apagar:apagar, enviarSdr:enviarSdr, config:config, salvarCfg:salvarCfg, fechar:fechar, tp:tp };
+})();
+</script>
+
+<!-- ===== TOOL: ELLO 360 REVIEW (processos e dificuldades, mensal) ===== -->
+<style>
+.rv-wrap{max-width:1100px}
+.rv-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.rv-top select{padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--card2,rgba(255,255,255,.06));color:var(--text);font:inherit}
+.rv-prox{font-size:13px;color:var(--muted)}.rv-prox b{color:var(--text)}
+.rv-sec{border:1px solid var(--border);border-radius:16px;background:var(--card,rgba(255,255,255,.05));padding:16px;margin-bottom:14px;color:var(--text)}
+.rv-sec h3{margin:0 0 4px;font-size:16px}.rv-sec .sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.rv-form{display:grid;grid-template-columns:170px 1fr;gap:8px;margin-bottom:12px}
+.rv-form select,.rv-form input,.rv-form textarea,.rv-dec-f input,.rv-dec-f select{padding:9px 10px;border-radius:10px;border:1px solid var(--border2);background:rgba(0,0,0,.2);color:var(--text);font:inherit;font-size:13.5px;width:100%}
+.rv-form textarea{grid-column:1/-1;min-height:60px;resize:vertical}
+.rv-form .full{grid-column:1/-1}
+.rv-grp{margin-top:10px}.rv-grp h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--laranja,#FD7400)}
+.rv-it{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;background:rgba(255,255,255,.03)}
+.rv-it.ok{opacity:.55}.rv-it .tx{flex:1;font-size:13.5px;line-height:1.45}.rv-it .tx small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.rv-it button{border:0;border-radius:8px;padding:5px 9px;cursor:pointer;background:rgba(255,255,255,.1);color:var(--text);font-size:12px;white-space:nowrap}
+.rv-tag{display:inline-block;font-size:10.5px;font-weight:900;border-radius:99px;padding:1px 7px;margin-left:4px;background:rgba(124,77,255,.25);color:#c9b5ff}
+.rv-pauta{display:grid;gap:8px}
+.rv-pb{border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.rv-pb label{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px;cursor:pointer}.rv-pb label input{width:auto}
+.rv-pb .q{font-size:12px;color:var(--muted);margin:3px 0 6px 26px}
+.rv-pb textarea{width:100%;min-height:46px;padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:rgba(0,0,0,.2);color:var(--text);font:inherit;font-size:13px;resize:vertical}
+.rv-dec-f{display:grid;grid-template-columns:1fr 150px 140px auto;gap:8px;margin-bottom:10px}
+.rv-st{font-size:11px;font-weight:900;border-radius:99px;padding:2px 8px}
+.rv-st.ab{background:rgba(245,165,36,.2);color:#ffc864}.rv-st.at{background:rgba(255,77,77,.22);color:#ffb0b0}.rv-st.ok{background:rgba(62,227,154,.2);color:#7ef0b0}
+.rv-vazio{font-size:13px;color:var(--muted);padding:8px 2px}
+@media(max-width:720px){.rv-form,.rv-dec-f{grid-template-columns:1fr}}
+</style>
+<div class="tool-view tool-review" id="view_review">
+  <div class="tool-subbar">
+    <span class="sb-title">🔁 Ello 360 Review</span>
+    <span class="save-ind" id="saveInd_rv">✓ Salvo</span>
+    <button class="btn rv-adm" onclick="window.REV.imprimir()">📄 PDF da reunião</button>
+  </div>
+  <div class="wrap rv-wrap">
+    <div class="rv-top"><select id="rv_mes" onchange="window.REV.mes(this.value)"></select><span class="rv-prox" id="rv_prox"></span></div>
+    <div class="rv-sec"><h3>📥 Traga a sua dificuldade</h3><div class="sub">Antes da reunião, cada um registra o que está travando na rotina. Na reunião, a gente discute e decide o que muda.</div>
+      <div class="rv-form">
+        <select id="rv_area"><option>CS</option><option>Gestores de usinas</option><option>Comercial</option><option>Triagem</option><option>Documentação</option><option>Sistemas (360, SolarZ, Gronner, plataforma)</option><option>Clientes</option><option>Outro setor</option></select>
+        <input id="rv_tit" placeholder="Qual é a dificuldade? (curto)">
+        <textarea id="rv_ex" placeholder="Exemplo real: o que aconteceu, quanto tempo perdeu, quem depende de quem…"></textarea>
+        <input id="rv_sug" class="full" placeholder="Sua sugestão de solução (opcional)">
+        <div class="full"><button class="btn btn-amber" onclick="window.REV.addItem()">+ Enviar dificuldade</button></div>
+      </div>
+      <div id="rv_itens"></div></div>
+    <div class="rv-sec rv-adm"><h3>🗒️ Pauta da reunião</h3><div class="sub">Marque cada bloco conforme for passando e anote o principal.</div><div class="rv-pauta" id="rv_pauta"></div></div>
+    <div class="rv-sec"><h3>✅ Decisões e responsáveis</h3><div class="sub">O que muda a partir de agora, quem faz e até quando. As decisões abertas dos meses anteriores aparecem aqui até serem concluídas.</div>
+      <div class="rv-dec-f rv-adm"><input id="rv_dec" placeholder="O que fica decidido / o que muda"><select id="rv_resp"></select><input type="date" id="rv_prazo"><button class="btn btn-amber" onclick="window.REV.addDec()">+ Decisão</button></div>
+      <div id="rv_decs"></div></div>
+    <div class="rv-sec rv-adm"><h3>💻 Levar para o Gustavo (Ello 360)</h3><div class="sub">Dificuldades de sistema deste mês, prontas para copiar e mandar.</div><div id="rv_gus"></div></div>
+  </div>
+</div>
+<script>
+window.REV = (function(){
+  var PAUTA = [
+    ['proc','Como estão os processos','O que está funcionando e o que está travando, área por área.'],
+    ['dif','Dificuldades e gargalos','Cada um traz 1 dificuldade real. Onde perde mais tempo? O que depende de outro setor?'],
+    ['sis','Sistemas e ferramentas','O que falta ou atrapalha no 360, plataforma, SolarZ, Gronner.'],
+    ['cli','Clientes','Reclamações e situações que se repetem: o que mudar no processo?'],
+    ['dec','Decisões e responsáveis','O que muda, quem faz e até quando.']
+  ];
+  var dados = {}, ouvindo = false, PES = [], mesSel = mesAtual();
+  try { window.EQUIPE.vincular(PES, 'nomes', function(){ if (ativa()) render(); }); } catch(e) {}
+  function mesAtual(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2); }
+  function ativa(){ var v = document.getElementById('view_review'); return v && v.classList.contains('active'); }
+  function U(){ return window.APPAUTH && window.APPAUTH.usuarioAtual; }
+  function adm(){ var u = U(); return !!u && u.role === 'admin'; }
+  function norm(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+  function eu(){ var u = U(); if (!u) return ''; if (u.role === 'admin') return 'Ana'; var l = norm(u.nome || String(u.email||'').split('@')[0]); return PES.filter(function(p){ return l.indexOf(norm(p)) === 0; }).sort(function(a,b){ return norm(b).length - norm(a).length; })[0] || u.nome || ''; }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function ref(){ return window.fb.doc(window.fb.db, 'shared_data', 'review360'); }
+  function nomeMes(m){ var p = m.split('-'); return new Date(+p[0], +p[1]-1, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'}); }
+  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
+  function gravar(obj){ var i = document.getElementById('saveInd_rv'); if (i){ i.textContent = 'Salvando...'; i.classList.add('show'); } return window.fb.setDoc(ref(), obj, {merge:true}).then(function(){ if (i) i.textContent = '✓ Salvo'; }).catch(function(e){ alert('Não consegui salvar: ' + (e.message||e)); }); }
+  function setM(campo, id, val){ var o = {}; o[mesSel] = {}; o[mesSel][campo] = {}; o[mesSel][campo][id] = val; var d = dados[mesSel] = dados[mesSel] || {}; d[campo] = d[campo] || {}; d[campo][id] = Object.assign({}, d[campo][id]||{}, val); return gravar(o); }
+  function lst(m, campo){ var c = (dados[m]||{})[campo] || {}; return Object.keys(c).map(function(id){ return Object.assign({id:id, mes:m}, c[id]); }).filter(function(x){ return !x._apagado; }); }
+  function prox(){ try { var evs = []; return null; } catch(e){ return null; } }
+  function render(){
+    ouvir();
+    var sm = document.getElementById('rv_mes'); if (!sm) return;
+    var meses = Object.keys(dados).concat([mesAtual()]).filter(function(v,i,a){ return a.indexOf(v) === i; }).sort().reverse();
+    sm.innerHTML = meses.map(function(m){ return '<option value="'+m+'"'+(m===mesSel?' selected':'')+'>'+nomeMes(m)+'</option>'; }).join('');
+    document.querySelectorAll('#view_review .rv-adm').forEach(function(e){ e.style.display = adm() ? '' : 'none'; });
+    var pr = document.getElementById('rv_prox'); pr.innerHTML = '📅 Toda <b>1ª terça do mês às 14h</b> · cada um registra a sua dificuldade antes da reunião';
+    // dificuldades
+    var its = lst(mesSel, 'itens'), grupos = {};
+    its.sort(function(a,b){ return (a.ts||0) - (b.ts||0); }).forEach(function(x){ (grupos[x.area] = grupos[x.area] || []).push(x); });
+    document.getElementById('rv_itens').innerHTML = its.length ? Object.keys(grupos).map(function(g){ return '<div class="rv-grp"><h4>'+esc(g)+' · '+grupos[g].length+'</h4>'+grupos[g].map(function(x){
+      return '<div class="rv-it'+(x.discutido?' ok':'')+'"><div class="tx"><b>'+esc(x.titulo)+'</b>'+(x.exemplo?'<div>'+esc(x.exemplo)+'</div>':'')+(x.sugestao?'<div>💡 '+esc(x.sugestao)+'</div>':'')+'<small>'+esc(x.por||'')+(x.discutido?' · ✅ discutido na reunião':'')+'</small></div>'+
+        (adm() ? '<button onclick="window.REV.discutir(\''+x.id+'\')">'+(x.discutido?'Reabrir':'✓ Discutido')+'</button>' : '')+
+        ((adm() || x.por === eu()) ? '<button onclick="window.REV.apagarItem(\''+x.id+'\')">🗑</button>' : '')+'</div>'; }).join('')+'</div>'; }).join('') : '<div class="rv-vazio">Nenhuma dificuldade registrada para '+nomeMes(mesSel)+' ainda.</div>';
+    // pauta
+    var pa = (dados[mesSel]||{}).pauta || {};
+    document.getElementById('rv_pauta').innerHTML = PAUTA.map(function(p){ var v = pa[p[0]] || {};
+      return '<div class="rv-pb"><label><input type="checkbox" '+(v.ok?'checked':'')+' onchange="window.REV.pauta(\''+p[0]+'\',\'ok\',this.checked)"> '+p[1]+'</label><div class="q">'+p[2]+'</div><textarea placeholder="Anotações..." onchange="window.REV.pauta(\''+p[0]+'\',\'nota\',this.value)">'+esc(v.nota||'')+'</textarea></div>'; }).join('');
+    // decisões: deste mês + abertas de meses anteriores
+    var rs = document.getElementById('rv_resp'); if (rs){ var k = rs.value; rs.innerHTML = ['Ana','Time todo'].concat(PES).map(function(n){ return '<option>'+esc(n)+'</option>'; }).join(''); if (k) rs.value = k; }
+    var hoje = new Date().toISOString().slice(0,10);
+    var decs = lst(mesSel, 'decisoes'); Object.keys(dados).filter(function(m){ return m < mesSel; }).forEach(function(m){ decs = decs.concat(lst(m, 'decisoes').filter(function(d){ return !d.feita; })); });
+    decs.sort(function(a,b){ return (a.feita - b.feita) || String(a.prazo||'9').localeCompare(String(b.prazo||'9')); });
+    document.getElementById('rv_decs').innerHTML = decs.length ? decs.map(function(d){ var st = d.feita ? ['ok','✅ Feita'] : (d.prazo && d.prazo < hoje ? ['at','⚠️ Atrasada'] : ['ab','Em aberto']);
+      return '<div class="rv-it'+(d.feita?' ok':'')+'"><div class="tx"><b>'+esc(d.texto)+'</b> <span class="rv-st '+st[0]+'">'+st[1]+'</span>'+(d.mes!==mesSel?'<span class="rv-tag">de '+nomeMes(d.mes)+'</span>':'')+'<small>👤 '+esc(d.resp||'')+(d.prazo?' · até '+d.prazo.split('-').reverse().join('/'):'')+'</small></div>'+
+        ((adm() || d.resp === eu()) ? '<button onclick="window.REV.feita(\''+d.mes+'\',\''+d.id+'\')">'+(d.feita?'Reabrir':'✓ Feita')+'</button>' : '')+
+        (adm() ? '<button onclick="window.REV.apagarDec(\''+d.mes+'\',\''+d.id+'\')">🗑</button>' : '')+'</div>'; }).join('') : '<div class="rv-vazio">Nenhuma decisão registrada.</div>';
+    // gustavo
+    var sis = its.filter(function(x){ return /^Sistemas/.test(x.area); });
+    document.getElementById('rv_gus').innerHTML = sis.length ? '<div class="rv-it"><div class="tx" id="rv_gus_tx" style="white-space:pre-wrap">'+esc(textoGus(sis))+'</div><button onclick="window.REV.copiarGus()">📋 Copiar</button></div>' : '<div class="rv-vazio">Nenhuma dificuldade de sistema neste mês.</div>';
+  }
+  function textoGus(sis){ return 'Oi, Gustavo! Pontos do Ello 360 Review de ' + nomeMes(mesSel) + ' sobre sistemas:\n\n' + sis.map(function(x, i){ return (i+1) + '. ' + x.titulo + (x.exemplo ? '\n   Exemplo: ' + x.exemplo : '') + (x.sugestao ? '\n   Sugestão: ' + x.sugestao : '') + '\n   (trazido por ' + (x.por||'') + ')'; }).join('\n\n'); }
+  function copiarGus(){ var t = document.getElementById('rv_gus_tx').textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert('Copiado! É só colar no WhatsApp do Gustavo.'); }); else prompt('Copie:', t); }
+  function addItem(){
+    var t = document.getElementById('rv_tit').value.trim(); if (!t){ alert('Escreva qual é a dificuldade.'); return; }
+    var id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    setM('itens', id, { area: document.getElementById('rv_area').value, titulo: t, exemplo: document.getElementById('rv_ex').value.trim(), sugestao: document.getElementById('rv_sug').value.trim(), por: eu(), ts: Date.now() }).then(render);
+    ['rv_tit','rv_ex','rv_sug'].forEach(function(i){ document.getElementById(i).value = ''; });
+  }
+  function discutir(id){ var x = ((dados[mesSel]||{}).itens||{})[id]; if (!x) return; setM('itens', id, {discutido: !x.discutido}).then(render); }
+  function apagarItem(id){ if (!confirm('Apagar esta dificuldade?')) return; setM('itens', id, {_apagado: true}).then(render); }
+  function pauta(k, campo, v){ var o = {}; o[campo] = v; setM('pauta', k, o); }
+  function addDec(){
+    var t = document.getElementById('rv_dec').value.trim(); if (!t){ alert('Escreva a decisão.'); return; }
+    var id = 'c' + Date.now().toString(36);
+    setM('decisoes', id, { texto: t, resp: document.getElementById('rv_resp').value, prazo: document.getElementById('rv_prazo').value || '', feita: false, ts: Date.now() }).then(render);
+    document.getElementById('rv_dec').value = ''; document.getElementById('rv_prazo').value = '';
+  }
+  function feita(m, id){ var keep = mesSel; mesSel = m; var x = ((dados[m]||{}).decisoes||{})[id] || {}; setM('decisoes', id, {feita: !x.feita, feitaEm: Date.now()}).then(function(){ mesSel = keep; render(); }); mesSel = keep; }
+  function apagarDec(m, id){ if (!confirm('Apagar esta decisão?')) return; var keep = mesSel; mesSel = m; setM('decisoes', id, {_apagado: true}).then(function(){ mesSel = keep; render(); }); mesSel = keep; }
+  function mes(m){ mesSel = m; render(); }
+  function imprimir(){
+    var its = lst(mesSel, 'itens'), pa = (dados[mesSel]||{}).pauta || {}, decs = lst(mesSel, 'decisoes');
+    var h = '<!doctype html><html><head><meta charset="utf-8"><title>Ello 360 Review – '+nomeMes(mesSel)+'</title><style>body{font-family:Arial,sans-serif;color:#0f2a33;margin:24px}h1{margin:0;font-size:22px;text-transform:capitalize}.t{border-bottom:4px solid #F7941D;padding-bottom:8px;margin-bottom:14px}h2{font-size:15px;background:#004258;color:#fff;padding:5px 9px;border-radius:4px}li{margin-bottom:6px;font-size:13px}small{color:#678}</style></head><body>'+
+      '<div class="t"><h1>Ello 360 Review · '+nomeMes(mesSel)+'</h1><small>Processos e dificuldades do pós-venda</small></div>'+
+      '<h2>Dificuldades trazidas</h2><ul>'+its.map(function(x){ return '<li><b>['+esc(x.area)+'] '+esc(x.titulo)+'</b>'+(x.exemplo?'<br>'+esc(x.exemplo):'')+(x.sugestao?'<br>💡 '+esc(x.sugestao):'')+'<br><small>'+esc(x.por||'')+'</small></li>'; }).join('')+'</ul>'+
+      '<h2>Pauta</h2><ul>'+PAUTA.map(function(p){ var v = pa[p[0]]||{}; return '<li><b>'+(v.ok?'✔ ':'')+p[1]+'</b>'+(v.nota?'<br>'+esc(v.nota):'')+'</li>'; }).join('')+'</ul>'+
+      '<h2>Decisões</h2><ul>'+decs.map(function(d){ return '<li><b>'+esc(d.texto)+'</b><br><small>'+esc(d.resp||'')+(d.prazo?' · até '+d.prazo.split('-').reverse().join('/'):'')+(d.feita?' · feita':'')+'</small></li>'; }).join('')+'</ul>'+
+      '<script>setTimeout(function(){print()},300)<\/script></body></html>';
+    var w = window.open('', '_blank'); if (!w){ alert('Libere pop-ups para gerar o PDF.'); return; } w.document.write(h); w.document.close();
+  }
+  window.addEventListener('userAuthed', function(){ ouvir(); });
+  return { render:render, mes:mes, addItem:addItem, discutir:discutir, apagarItem:apagarItem, pauta:pauta, addDec:addDec, feita:feita, apagarDec:apagarDec, copiarGus:copiarGus, imprimir:imprimir };
 })();
 </script>
 
@@ -3775,8 +3927,8 @@ function fecharDrawer() {
   document.getElementById('hamburgerBtn').classList.remove('open');
 }
 function mostrarTool(nome) {
-  var views = { home:'view_home', reuniao:'view_reuniao', oneone:'view_oneone', treinamentos:'view_treinamentos', roleplay:'view_roleplay', pop:'view_pop', pauta:'view_pauta', rco:'view_rco', campanha:'view_campanha', checklist:'view_checklist', chat:'view_chat', podio:'view_podio', agenda:'view_agenda', feedback:'view_feedback', contratos:'view_contratos', cargos:'view_cargos', desafioreuniao:'view_desafioreuniao', provas:'view_provas', dashboard:'view_dashboard', atualizacoes:'view_atualizacoes', pdl:'view_pdl', posvendas:'view_posvendas', daily:'view_daily', mensagens:'view_mensagens', indicacoes:'view_indicacoes' };
-  var crumbs = { home:'Menu Principal', reuniao:'Reunião Semanal', oneone:'One-on-One', treinamentos:'Treinamentos', roleplay:'Role Play', pop:'POP', pauta:'Pauta da Reunião', rco:'Comercial + Operacional', campanha:'Campanha', checklist:'Checklist', chat:'Chat do time', podio:'Pódio · Competição', agenda:'Agenda do time', feedback:'Feedback', contratos:'Contratos', cargos:'Cargos', desafioreuniao:'Desafio Reunião', provas:'Provas', dashboard:'Dashboard de Provas', atualizacoes:'Atualizações', pdl:'Escolha de Líder', posvendas:'Comercial Pós-vendas', daily:'Daily', mensagens:'Central de Mensagens', indicacoes:'Indicações' };
+  var views = { home:'view_home', reuniao:'view_reuniao', oneone:'view_oneone', treinamentos:'view_treinamentos', roleplay:'view_roleplay', pop:'view_pop', pauta:'view_pauta', rco:'view_rco', campanha:'view_campanha', checklist:'view_checklist', chat:'view_chat', podio:'view_podio', agenda:'view_agenda', feedback:'view_feedback', contratos:'view_contratos', cargos:'view_cargos', desafioreuniao:'view_desafioreuniao', provas:'view_provas', dashboard:'view_dashboard', atualizacoes:'view_atualizacoes', pdl:'view_pdl', posvendas:'view_posvendas', daily:'view_daily', mensagens:'view_mensagens', indicacoes:'view_indicacoes', review:'view_review' };
+  var crumbs = { home:'Menu Principal', reuniao:'Reunião Semanal', oneone:'One-on-One', treinamentos:'Treinamentos', roleplay:'Role Play', pop:'POP', pauta:'Pauta da Reunião', rco:'Comercial + Operacional', campanha:'Campanha', checklist:'Checklist', chat:'Chat do time', podio:'Pódio · Competição', agenda:'Agenda do time', feedback:'Feedback', contratos:'Contratos', cargos:'Cargos', desafioreuniao:'Desafio Reunião', provas:'Provas', dashboard:'Dashboard de Provas', atualizacoes:'Atualizações', pdl:'Escolha de Líder', posvendas:'Comercial Pós-vendas', daily:'Daily', mensagens:'Central de Mensagens', indicacoes:'Indicações', review:'Ello 360 Review' };
   var adminOnly = ['reuniao','oneone','rco','dashboard','atualizacoes','pdl','mensagens'];
   var user = window.APPAUTH && window.APPAUTH.usuarioAtual;
   if (user && user.role === 'liderado' && adminOnly.indexOf(nome) > -1) {
@@ -3794,6 +3946,7 @@ function mostrarTool(nome) {
   try { localStorage.setItem('ello_tool_ativa', nome); } catch(e) {}
   if (nome === 'mensagens' && window.MSG) window.MSG.render();
   if (nome === 'indicacoes' && window.IND) window.IND.render();
+  if (nome === 'review' && window.REV) window.REV.render();
   if (nome === 'treinamentos' && window.TR) window.TR.render();
   if (nome === 'roleplay' && window.RP) window.RP.render();
   if (nome === 'pop' && window.POP) window.POP.render();
@@ -14029,7 +14182,7 @@ textarea.q-input:focus, .tr-modal input:focus, .tr-modal select:focus, .tr-modal
 (function(){
   var SECOES = [
     { id:'pessoas',     nome:'Gestão de Pessoas',   itens:['atualizacoes','cargos','contratos','pdl','feedback'] },
-    { id:'reunioes',    nome:'Reuniões',            itens:['rco','daily','desafioreuniao','oneone','pauta','reuniao'] },
+    { id:'reunioes',    nome:'Reuniões',            itens:['rco','daily','desafioreuniao','review','oneone','pauta','reuniao'] },
     { id:'rotina',      nome:'Rotina e Resultados', itens:['agenda','campanha','chat','checklist','indicacoes','mensagens','podio','posvendas'] },
     { id:'treinamento', nome:'Treinamento',         itens:['dashboard','pop','provas','roleplay','treinamentos'] }
   ];
