@@ -1794,7 +1794,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 14h00</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 14h45</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -15118,6 +15118,7 @@ window.PODIO.agendamentos=function(){ return lista().filter(function(r){ return 
 <script>
 window.MSG = (function(){
   var TIPOS = [
+    ['oo','📅 Agendamento do One-on-One','Data e horário do próximo 1:1 de cada pessoa (puxado da agenda), a cada 15 dias.'],
     ['rdia','📈 Resultado do dia','Formulário para preencher: contatos, negócios, propostas, vendas, avaliações e indicações.'],
     ['rsem','📈 Resultado da semana','O mesmo formulário, com os números da semana.'],
     ['res','📊 Cobrar resultados','Lista os combinados em aberto (com atrasados) e pede retorno até as 17h.'],
@@ -15126,12 +15127,19 @@ window.MSG = (function(){
     ['fb','🚨 Alerta de feedback','Pontos de melhoria dos últimos 90 dias, com aceitos e pendentes.'],
     ['livre','✍️ Mensagem livre','Começa só com "Oi, [nome]!" para você escrever.']
   ];
-  var PES = [], tipo = 'rdia', sel = {}, enviados = {}, editados = {};
+  var PES = [], tipo = 'oo', sel = {}, enviados = {}, editados = {};
   try { window.EQUIPE.vincular(PES, 'nomes', function(){ if (ativa()) render(); }); } catch(e) {}
   function ativa(){ var v = document.getElementById('view_mensagens'); return v && v.classList.contains('active'); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function tel(n){ try { return window.DAILY.waTel(n); } catch(e) { return ''; } }
-  function texto(n){ var k = tipo+'|'+n; if (editados[k] != null) return editados[k]; try { return window.DAILY.waMontar(n, tipo) || ''; } catch(e) { return ''; } }
+  function textoOO(n){
+    var t = null; try { t = window.AGENDA && window.AGENDA.proximoOO ? window.AGENDA.proximoOO(n) : null; } catch(e) {}
+    if (!t) return '';
+    var d = new Date(t), dia = d.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit'}), hr = d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    return '📅 *One-on-One – Ello Solar*\n\nOi, '+n+'! Nosso One-on-One está marcado:\n\n🗓️ *'+dia+'*\n⏰ *'+hr+'* (30 min)\n🔁 A cada 15 dias, sempre nesse horário\n\n'+
+      '*Esse momento é seu.* Traga:\n• Como você está (no trabalho e fora dele)\n• Seus resultados e o que travou\n• O que você quer conversar comigo\n\nJá está na sua agenda da plataforma, com alerta. 😉\nAna';
+  }
+  function texto(n){ var k = tipo+'|'+n; if (editados[k] != null) return editados[k]; if (tipo === 'oo') return textoOO(n); try { return window.DAILY.waMontar(n, tipo) || ''; } catch(e) { return ''; } }
   function render(){
     try { window.DAILY.carregar(); } catch(e) {} try { window.FEED.carregar(); } catch(e) {}
     var T = document.getElementById('msg_tipos'); if (!T) return;
@@ -15140,9 +15148,9 @@ window.MSG = (function(){
     var ps = PES.filter(function(n){ return sel[n]; }), C = document.getElementById('msg_cards');
     if (!ps.length){ C.innerHTML = '<div class="msg-vazio">Selecione uma ou mais pessoas acima para ver as mensagens prontas.</div>'; return; }
     C.innerHTML = ps.map(function(n){ var tx = texto(n), k = tipo+'|'+n, ok = enviados[k], tl = tel(n);
-      var vazio = !tx && tipo === 'fb';
+      var vazio = !tx && (tipo === 'fb' || tipo === 'oo');
       return '<div class="msg-card'+(ok?' ok':'')+'"><h4>'+esc(n)+'<small>'+(ok?'✓ aberto no WhatsApp':(tl?'+'+tl:''))+'</small></h4>'+
-        (vazio ? '<div class="msg-sem">'+esc(n)+' não tem pontos de melhoria nos últimos 90 dias.</div>' :
+        (vazio ? '<div class="msg-sem">'+(tipo === 'oo' ? esc(n)+' ainda não tem One-on-One na agenda. Abra a Agenda (os quinzenais entram sozinhos) ou use 👥 Agendar One-on-Ones.' : esc(n)+' não tem pontos de melhoria nos últimos 90 dias.')+'</div>' :
         '<textarea data-n="'+esc(n)+'" oninput="window.MSG.editar(this)">'+esc(tx)+'</textarea>'+
         (tl ? '' : '<div class="msg-sem">⚠️ Sem WhatsApp cadastrado. <a href="#" onclick="window.EQUIPE.abrirAdmin();return false">Cadastrar em Equipe</a></div>')+
         '<div class="bt"><button type="button" class="msg-cop" onclick="window.MSG.copiar(\''+esc(n)+'\',this)">📋 Copiar</button><button type="button" class="msg-env" onclick="window.MSG.enviar(\''+esc(n)+'\')">📲 Abrir no WhatsApp</button></div>')+'</div>'; }).join('');
