@@ -1081,6 +1081,14 @@ body {
 .oo-rx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .oo-rx-k{border:1px solid var(--border);border-radius:11px;padding:9px 10px;background:rgba(255,255,255,.03)}.oo-rx-k b{display:block;font-size:20px;line-height:1.1}.oo-rx-k span{font-size:11.5px;color:var(--muted)}
 .oo-rx-d{margin-top:10px;padding:10px 12px;border-radius:11px;background:rgba(253,116,0,.08);border:1px solid rgba(253,116,0,.3);font-size:13px;line-height:1.55}.oo-rx-d b{display:block;margin-bottom:3px}
+
+.oo-perfil{margin:0 0 14px;border:1px solid rgba(253,116,0,.35);border-radius:14px;background:rgba(253,116,0,.06);padding:12px 14px;color:var(--text)}
+.oo-perfil summary{cursor:pointer;font-weight:900;font-size:15px}.oo-perfil summary span{font-weight:600;font-size:12px;color:var(--muted);margin-left:6px}
+.oo-perfil-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.oo-perfil-i{border:1px solid var(--border);border-radius:11px;padding:9px 11px;background:rgba(255,255,255,.03);font-size:13px;line-height:1.45}.oo-perfil-i b{display:block;margin-bottom:3px}.oo-perfil-i small{color:var(--muted);font-size:11px}
+.oo-perfil-i.vazio{opacity:.5}.oo-perfil-n{font-size:11.5px;color:var(--muted);margin-top:8px}
+.oo-comp-ant{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(62,227,154,.35);background:rgba(62,227,154,.07);font-size:13.5px;color:var(--text)}
+.oo-comp-ant select,.oo-tema{padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--card2,rgba(255,255,255,.06));color:var(--text);font:inherit}
 </style>
 <style id="pv-style">
 /* ===== Módulo Comercial Pós-vendas (CSS escopado em #mod-posvendas) ===== */
@@ -1794,7 +1802,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 14h45</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 16h00</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -4680,6 +4688,7 @@ function novaConversa() {
   const hoje = new Date();
   const dataStr = hoje.toISOString().split('T')[0];
   convs.push({
+    v: 2,
     meta_data: dataStr,
     conversa_label: 'Quinzenal',
     tempo_ca: '',
@@ -4801,6 +4810,7 @@ function renderForm() {
 
       ${renderRaioX(conv)}
       ${renderCarryover()}
+      ${conv.v === 2 ? roteiroV2(conv) : `
 
       <div class="section-group">
         <div class="group-header liderado">
@@ -4913,11 +4923,13 @@ function renderForm() {
         </div>
       </div>
 
+      `}
+
       <div class="section-group">
         <div class="group-header profissional">
           <div class="group-icon profissional">✅</div>
           <div>
-            <div class="group-title">Ações combinadas</div>
+            <div class="group-title">${conv.v === 2 ? 'Outros combinados (opcional)' : 'Ações combinadas'}</div>
             <div class="group-sub">O que fica de compromisso pros dois lados</div>
           </div>
         </div>
@@ -4951,6 +4963,7 @@ function renderForm() {
             </div>
           </div>
           <div class="q-block">
+            ${conv.v === 2 ? `<div class="q-label">O que você descobriu sobre ${pessoaAtual} hoje?</div><textarea class="q-input" id="descoberta" placeholder="Um traço, um gosto, um medo, um sonho..." oninput="window.OO.autosave()">${escOO(conv.descoberta||'')}</textarea></div><div class="q-block">` : ''}
             <div class="q-label">Suas anotações privadas — sinais de alerta, contexto sensível, o que observar</div>
             <textarea class="q-input" id="nota_privada" placeholder="Anote aqui, só você vê..." oninput="window.OO.autosave()">${conv.nota_privada||''}</textarea>
           </div>
@@ -4969,6 +4982,64 @@ function renderForm() {
     document.querySelectorAll(`#mainWrap_o .scale-opt[data-key="pulso_retencao"][data-val="${retSel}"]`).forEach(e=>e.classList.add('sel'));
   }
 }
+
+/* ===== Roteiro quinzenal v2: conhecer a pessoa e desenvolver o melhor dela ===== */
+const OO_TEMAS = [
+  { id:'sonho',         t:'🌟 Sonho',         q:'Onde você quer estar daqui a 1 ou 2 anos? O que precisa acontecer para chegar lá?' },
+  { id:'talento',       t:'💎 Talento',       q:'O que as pessoas sempre te pedem ajuda para fazer? Em que você é muito bom(boa)?' },
+  { id:'motivacao',     t:'🔥 Motivação',     q:'O que te faz levantar e querer vir trabalhar? E o que te faria ir embora?' },
+  { id:'aprendizado',   t:'📚 Aprendizado',   q:'Qual foi o maior aprendizado que você teve aqui até agora?' },
+  { id:'lideranca',     t:'🧭 Liderança',     q:'Se você liderasse o time por uma semana, o que faria diferente?' },
+  { id:'reconhecimento',t:'🏆 Reconhecimento',q:'Como você gosta de ser reconhecido(a)? Em público, em particular, com desafio, com folga?' }
+];
+const ooTema = id => OO_TEMAS.find(t => t.id === id) || OO_TEMAS[0];
+function ooTemaSugerido(convs, ate){
+  const ult = {}; convs.slice(0, ate).forEach((c, i) => { if(c && c.v === 2 && c.dev_tema && (c.dev_resp||'').trim()) ult[c.dev_tema] = i; });
+  return OO_TEMAS.slice().sort((a, b) => (ult[a.id] ?? -1) - (ult[b.id] ?? -1))[0].id;
+}
+function perfilPessoa(){
+  const convs = getConversas(pessoaAtual), p = {};
+  convs.forEach(c => { if(c && c.v === 2 && c.dev_tema && (c.dev_resp||'').trim()) p[c.dev_tema] = { txt: c.dev_resp.trim(), data: c.meta_data }; });
+  return p;
+}
+function renderPerfil(){
+  const p = perfilPessoa(), n = Object.keys(p).length;
+  return `<details class="oo-perfil" ${n ? 'open' : ''}><summary>🧭 Perfil de ${pessoaAtual} <span>${n} de ${OO_TEMAS.length} temas conhecidos</span></summary>
+    <div class="oo-perfil-g">${OO_TEMAS.map(t => `<div class="oo-perfil-i${p[t.id] ? '' : ' vazio'}"><b>${t.t}</b>${p[t.id] ? `<div>${escOO(p[t.id].txt)}</div><small>${formatDate(p[t.id].data)}</small>` : '<div>Ainda não conversado</div>'}</div>`).join('')}</div>
+    <div class="oo-perfil-n">Monta sozinho com as respostas da pergunta de desenvolvimento de cada conversa.</div></details>`;
+}
+function escOO(t){ return String(t||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function qOO(id, label, conv, ph, cor){ return `<div class="q-block"><div class="q-label"><span class="q-dot ${cor||'pessoal'}"></span>${label}</div><textarea class="q-input" id="${id}" placeholder="${ph||'Anote aqui...'}" oninput="window.OO.autosave()">${escOO(conv[id]||'')}</textarea></div>`; }
+function grupoOO(cls, ico, tit, sub, corpo){ return `<div class="section-group"><div class="group-header ${cls}"><div class="group-icon ${cls}">${ico}</div><div><div class="group-title">${tit}</div><div class="group-sub">${sub}</div></div></div><div class="section-block">${corpo}</div></div>`; }
+function roteiroV2(conv){
+  const convs = getConversas(pessoaAtual), idx = convs.indexOf(conv), P = pessoaAtual;
+  const ant = convs.slice(0, idx).filter(c => c && c.v === 2 && (c.compromisso||'').trim()).pop();
+  const tema = conv.dev_tema || ooTemaSugerido(convs, idx);
+  const compAnt = ant ? `<div class="oo-comp-ant"><div><b>↩️ Compromisso da última conversa (${formatDate(ant.meta_data)})</b><div>${escOO(ant.compromisso)}</div></div>
+      <select id="comp_ant_status" onchange="window.OO.autosave()"><option value="">Cumpriu?</option>${[['feito','✅ Cumpriu'],['andamento','🔄 Em andamento'],['nao','❌ Não cumpriu']].map(o => `<option value="${o[0]}"${conv.comp_ant_status===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>` : '';
+  return `${renderPerfil()}${compAnt}
+    ${grupoOO('pessoal','🤝','1 · Conexão','A pessoa antes do profissional · 5 min',
+      qOO('con_chegou','"Como você chegou hoje, de verdade?"',conv) + qOO('con_bom','"O que aconteceu de bom na sua vida nessas duas semanas, dentro ou fora do trabalho?"',conv))}
+    ${grupoOO('liderado','🗣️','2 · A pauta é de '+P,'Deixe '+P+' falar primeiro · 5 min',
+      qOO('pauta_liderado','"O que você quer conversar comigo hoje?"',conv,'O que '+P+' trouxe...','liderado'))}
+    ${grupoOO('profissional','💎','3 · O que '+P+' tem de melhor','Descobrir e reforçar os pontos fortes · 5 min',
+      qOO('melhor_momento','"Em que momento dessa quinzena você se sentiu mais você, fazendo algo que gosta e faz bem?"',conv,'','profissional') +
+      qOO('orgulho','"O que você fez que te deu orgulho?"',conv,'','profissional') +
+      qOO('melhor_visto','Você devolve: "O que eu vi de melhor em você foi…"',conv,'O que você vai dizer / disse','profissional'))}
+    ${grupoOO('pessoal','🪫','4 · Onde trava','Energia, aprendizado e apoio · 5 min',
+      qOO('energia_tirou','"O que tirou a sua energia nessas duas semanas?"',conv) +
+      qOO('aprender','"Tem algo que você ainda não sabe fazer e gostaria de aprender?"',conv) +
+      qOO('ajuda','"O que eu posso fazer para te ajudar?"',conv))}
+    ${grupoOO('profissional','🌱','5 · Pergunta de desenvolvimento','Um tema por conversa, em rodízio · as respostas montam o perfil · 5 min',
+      `<div class="q-block"><div class="q-label">Tema desta conversa</div><select class="oo-tema" id="dev_tema" onchange="window.OO.trocarTema(this.value)">${OO_TEMAS.map(t => `<option value="${t.id}"${t.id===tema?' selected':''}>${t.t}</option>`).join('')}</select></div>
+       <div class="q-block"><div class="q-label"><span class="q-dot profissional"></span><b id="dev_q">"${ooTema(tema).q}"</b></div><textarea class="q-input" id="dev_resp" placeholder="Resposta de ${P}..." oninput="window.OO.autosave()">${escOO(conv.dev_resp||'')}</textarea></div>`)}
+    ${grupoOO('profissional','🔄','6 · Feedback nos dois sentidos','3 min',
+      `<div class="feedback-grid"><div class="feedback-card"><div class="feedback-card-title">👤 Você → ${P}</div><textarea class="q-input" id="feedback_lider" placeholder="Um ponto para desenvolver, com um exemplo da quinzena..." oninput="window.OO.autosave()">${escOO(conv.feedback_lider||'')}</textarea></div>
+       <div class="feedback-card"><div class="feedback-card-title">💬 ${P} → Você</div><textarea class="q-input" id="feedback_liderado" placeholder='"O que eu, como líder, posso fazer melhor por você?"' oninput="window.OO.autosave()">${escOO(conv.feedback_liderado||'')}</textarea></div></div>`)}
+    ${grupoOO('liderado','🎯','7 · Compromisso de desenvolvimento','Um só, da própria pessoa, até o próximo 1:1 · 2 min',
+      qOO('compromisso','"O que você vai praticar ou aprender até o nosso próximo One-on-One?"',conv,'Ex.: pedir uma indicação em todo relatório que apresentar','liderado'))}`;
+}
+function trocarTema(id){ const q = document.getElementById('dev_q'); if(q) q.textContent = '"' + ooTema(id).q + '"'; autosave(); }
 
 function renderCarryover() {
   if(convAtual === 0) return '';
@@ -5049,6 +5120,8 @@ function saveAll() {
    'resultados','dificuldades_prof','prioridades_prox',
    'feedback_lider','feedback_liderado','reconhecimento','carreira',
    'pergunta_final','nota_privada',
+   'con_chegou','con_bom','melhor_momento','orgulho','melhor_visto','energia_tirou','aprender','ajuda',
+   'dev_tema','dev_resp','compromisso','comp_ant_status','descoberta',
    'proxima_data'].forEach(id => {
     const el = document.querySelector('#mainWrap_o #' + id);
     if(el) conv[id] = el.value;
@@ -5093,6 +5166,7 @@ popularSelect();
 
   window.OO.addAcao = addAcao;
   window.OO.abrirPessoa = abrirPessoa;
+  window.OO.trocarTema = trocarTema;
   window.OO.voltarPainel = voltarPainel;
   window.OO.autosave = autosave;
   window.OO.emptyStateHTML = emptyStateHTML;
@@ -15211,7 +15285,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function eu(){ var u=U(); if(!u) return null; if(u.role==='admin') return 'Ana'; var l=norm(u.nome||String(u.email||'').split('@')[0]); return DONOS.filter(function(d){ return d!=='Time'&&d!=='Ana'&&l.indexOf(norm(d))===0; }).sort(function(a,b){ return norm(b).length-norm(a).length; })[0]||null; }
 function ref(d){ return window.fb.doc(window.fb.db,'shared_data','agenda_'+norm(d)); }
 function salvar(d){ var i=document.getElementById('saveInd_agenda'); if(i){ i.textContent='Salvando...'; i.classList.add('show'); } window.fb.setDoc(ref(d),{ev:ev[d]||[],ts:Date.now()}).then(function(){ if(i) i.textContent='✓ Salvo'; }).catch(function(e){ console.error('AGENDA',e); if(i) i.textContent='⚠ Erro ao salvar'; }); }
-function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') autoOO15(); render(); },function(){}); }); }
+function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') autoOO15(); if(d==='Time') autoReview(); render(); },function(){}); }); }
 function fixoTodos(e){ var q=new Date(e.quando), hm=q.getHours()*60+q.getMinutes(), sx=e.rep&&e.rep.dias?e.rep.dias.indexOf(5)>=0:q.getDay()===5;
   return (sx&&hm===990)||(hm===930&&/solar\s*z/i.test(e.titulo||'')); }
 function todosNoFixo(d){ if(!adm()||d==='Time') return; var pes=DONOS.filter(function(x){ return x!=='Time'; }), mud=false;
@@ -15314,7 +15388,7 @@ function baseTurma(base,turma){ if(turma!=='B') return base; var d=new Date(base
 function eventoOO(p,base,wd,hm,cada){ var d=new Date(datasOO(base,wd,hm,cada,1)[0]); return {id:'oo_'+norm(p)+'_'+Date.now()+Math.random().toString(36).slice(2,5),oo:p,titulo:'One-on-One com '+p,quando:d.getTime(),tipo:'👥',alerta:true,com:[p],rep:{dias:[wd],ate:'',cada:cada},por:'Ana',ts:Date.now()}; }
 function proximoOO(p, apos){ var agora=apos||Date.now(), melhor=null; (ev['Ana']||[]).forEach(function(e){ if(e.oo!==p) return; ocorrencias(e,agora-3600000,agora+70*86400000).forEach(function(t){ var oc=isoDia(t); if(e.feitos&&e.feitos[oc]) return; if(melhor===null||t<melhor) melhor=t; }); }); return melhor; }
 var flagsAg=null, autoFeito=false;
-function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); },function(){}); }
+function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); autoReview(); },function(){}); }
 function autoOO15(){
   if(autoFeito||!adm()||!flagsAg||flagsAg.oo15||!Object.prototype.hasOwnProperty.call(ev,'Ana')) return;
   if(!(window.EQUIPE&&window.EQUIPE.carregado)) { setTimeout(autoOO15,800); return; }
@@ -15326,6 +15400,15 @@ function autoOO15(){
   salvar('Ana'); window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{oo15:Date.now()},{merge:true});
   render();
   setTimeout(function(){ alert('✅ One-on-Ones quinzenais na agenda (sextas, a partir das 10h, 30 min):\n\n'+linhas.join('\n')+'\n\nA 1ª turma começa em '+pl.ini.split('-').reverse().join('/')+' e a 2ª na sexta seguinte, alternando. Para mudar algum horário, use 👥 Agendar One-on-Ones.'); },300);
+}
+var reviewFeito=false;
+function autoReview(){
+  if(reviewFeito||!adm()||!flagsAg||flagsAg.review360||!Object.prototype.hasOwnProperty.call(ev,'Time')) return;
+  reviewFeito=true;
+  if((ev['Time']||[]).concat(ev['Ana']||[]).some(function(e){ return e.rot==='review'; })){ window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{review360:Date.now()},{merge:true}); return; }
+  var rp=repDe('p',2), q=new Date(); q.setHours(14,0,0,0); var pri=ocorrencias({quando:q.getTime(),rep:rp},Date.now(),Date.now()+70*86400000)[0]; if(!pri) return;
+  ev['Time']=(ev['Time']||[]).concat([{id:'rt_review_'+Date.now(),rot:'review',titulo:'Ello 360 Review – processos e dificuldades',quando:pri,tipo:'🤝',alerta:true,com:[],rep:rp,por:'Ana',ts:Date.now()}]);
+  salvar('Time'); window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{review360:Date.now()},{merge:true}); render();
 }
 function oneOnes(){
   if(!adm()) return; var m=document.getElementById('agModal'); if(m) m.remove();
@@ -15362,6 +15445,7 @@ function oneOnes(){
   };
 }
 var ROTINA=[
+ {k:'review',t:'🤝',n:'Ello 360 Review – processos e dificuldades',f:'p',wd:2,h:'14:00',dur:60,on:1,dica:'Mensal: processos, gargalos, sistemas, clientes e decisões'},
  {k:'metas',t:'🤝',n:'Painel de metas da semana',f:'s',wd:1,h:'09:00',dur:30,on:1,dica:'Relatórios, avaliações Google, indicações e seguros'},
  {k:'funil',t:'🤝',n:'Revisão do funil comercial',f:'s',wd:3,h:'10:00',dur:30,on:1,dica:'Cards parados, retornos e negociações'},
  {k:'role',t:'🎓',n:'Role play de vendas',f:'q',wd:4,h:'14:00',dur:30,on:1,dica:'Objeções de seguro, preventiva e expansão'},
