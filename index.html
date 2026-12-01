@@ -1728,12 +1728,6 @@ window.APPAUTH = window.APPAUTH || {};
     <span class="di-icon">🏠</span> Menu Principal
   </button>
   <div class="drawer-section-label">Ferramentas</div>
-  <button class="drawer-item admin-only" id="di_reuniao" onclick="mostrarTool('reuniao')">
-    <span class="di-icon">🤝</span> Reunião Semanal
-  </button>
-  <button class="drawer-item" id="di_pauta" onclick="mostrarTool('pauta')">
-    <span class="di-icon">📝</span> Pauta da Reunião
-  </button>
   <button class="drawer-item admin-only" id="di_oneone" onclick="mostrarTool('oneone')">
     <span class="di-icon">💬</span> One-on-One
   </button>
@@ -1743,14 +1737,8 @@ window.APPAUTH = window.APPAUTH || {};
   <button class="drawer-item" id="di_roleplay" onclick="mostrarTool('roleplay')">
     <span class="di-icon">🎭</span> Role Play
   </button>
-  <button class="drawer-item admin-only" id="di_rco" onclick="mostrarTool('rco')">
-    <span class="di-icon">🧭</span> Comercial + Operacional
-  </button>
   <button class="drawer-item" id="di_pop" onclick="mostrarTool('pop')">
     <span class="di-icon">📋</span> POP
-  </button>
-  <button class="drawer-item" id="di_campanha" onclick="mostrarTool('campanha')">
-    <span class="di-icon">🏆</span> Campanha
   </button>
   <button class="drawer-item" id="di_podio" onclick="mostrarTool('podio')">
     <span class="di-icon">🏅</span> Pódio
@@ -1785,9 +1773,6 @@ window.APPAUTH = window.APPAUTH || {};
   <button class="drawer-item admin-only" id="di_pdl" onclick="mostrarTool('pdl')">
     <span class="di-icon">🎖️</span> Escolha de Líder
   </button>
-  <button class="drawer-item" id="di_desafio" onclick="mostrarTool('desafioreuniao')">
-    <span class="di-icon">🎯</span> Desafio Reunião
-  </button>
   <button class="drawer-item" id="di_provas" onclick="mostrarTool('provas')">
     <span class="di-icon">📝</span> Provas
   </button>
@@ -1800,12 +1785,9 @@ window.APPAUTH = window.APPAUTH || {};
   <button class="drawer-item" id="di_posvendas" onclick="mostrarTool('posvendas')">
     <span class="di-icon">📊</span> Comercial Pós-vendas
   </button>
-  <button class="drawer-item admin-only" id="di_dashboard" onclick="mostrarTool('dashboard')">
-    <span class="di-icon">📊</span> Dashboard
-  </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 16h30</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 16h40</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -1824,18 +1806,6 @@ window.APPAUTH = window.APPAUTH || {};
     </div>
     <div id="home_dashboard" class="home-dashboard"></div>
     <div class="home-cards">
-      <button class="home-card c-reuniao admin-only" onclick="mostrarTool('reuniao')">
-        <div class="hc-icon">🤝</div>
-        <div class="hc-title">Reunião Semanal</div>
-        <div class="hc-desc">Rituais do time: presença, humor, conquistas, travamentos, prioridades e ações combinadas — semana a semana.</div>
-        <div class="hc-cta">Abrir ferramenta →</div>
-      </button>
-      <button class="home-card c-pauta" onclick="mostrarTool('pauta')">
-        <div class="hc-icon">📝</div>
-        <div class="hc-title">Pauta da Reunião</div>
-        <div class="hc-desc">Deixa aqui os assuntos que você quer levar pra próxima reunião semanal.</div>
-        <div class="hc-cta">Abrir ferramenta →</div>
-      </button>
       <button class="home-card c-oneone admin-only" onclick="mostrarTool('oneone')">
         <div class="hc-icon">💬</div>
         <div class="hc-title">One-on-One</div>
@@ -1852,12 +1822,6 @@ window.APPAUTH = window.APPAUTH || {};
         <div class="hc-icon">🎭</div>
         <div class="hc-title">Role Play</div>
         <div class="hc-desc">Registro das sessões de role play: data, participantes e feedback de cada prática.</div>
-        <div class="hc-cta">Abrir ferramenta →</div>
-      </button>
-      <button class="home-card c-rco admin-only" onclick="mostrarTool('rco')">
-        <div class="hc-icon">🧭</div>
-        <div class="hc-title">Comercial + Operacional</div>
-        <div class="hc-desc">Reunião de líderes do comercial e operacional para alinhar e resolver pendências entre as áreas.</div>
         <div class="hc-cta">Abrir ferramenta →</div>
       </button>
       <button class="home-card c-pdl admin-only" onclick="mostrarTool('pdl')">
@@ -1888,12 +1852,6 @@ window.APPAUTH = window.APPAUTH || {};
         <div class="hc-icon">📋</div>
         <div class="hc-title">POP</div>
         <div class="hc-desc">Procedimentos Operacionais Padrão por área, com passos numerados e organizados por tema.</div>
-        <div class="hc-cta">Abrir ferramenta →</div>
-      </button>
-      <button class="home-card c-campanha" onclick="mostrarTool('campanha')">
-        <div class="hc-icon">🏆</div>
-        <div class="hc-title">Campanha</div>
-        <div class="hc-desc">Metas e competições do time: lance seus números, acompanhe o ranking e o progresso de cada campanha ativa.</div>
         <div class="hc-cta">Abrir ferramenta →</div>
       </button>
       <button class="home-card c-campanha" onclick="mostrarTool('podio')">
@@ -1948,12 +1906,6 @@ window.APPAUTH = window.APPAUTH || {};
         <div class="hc-icon">🧾</div>
         <div class="hc-title">Cargos</div>
         <div class="hc-desc">RCF de cada cargo e plano de integração de 90 dias pra novos colaboradores.</div>
-        <div class="hc-cta">Abrir ferramenta →</div>
-      </button>
-      <button class="home-card c-desafio" onclick="mostrarTool('desafioreuniao')">
-        <div class="hc-icon">🎯</div>
-        <div class="hc-title">Desafio Reunião</div>
-        <div class="hc-desc">Cada liderado registra como foi a reunião que realizou.</div>
         <div class="hc-cta">Abrir ferramenta →</div>
       </button>
     </div>
@@ -3544,6 +3496,7 @@ window.REV = (function(){
   <div class="tool-subbar">
     <span class="sb-title">📝 Provas</span>
     <span class="save-ind" id="saveInd_pv">✓ Salvo</span>
+    <button class="tr-add-btn admin-only" onclick="mostrarTool('dashboard')">📊 Dashboard de provas</button>
     <button class="tr-add-btn admin-only" onclick="window.PROVAS.abrirQuick()">✏️ Adicionar correções</button>
     <button class="btn btn-amber admin-only" onclick="window.PROVAS.novaProva()">+ Nova prova</button>
   </div>
@@ -3926,7 +3879,9 @@ function fecharDrawer() {
   document.getElementById('drawerOverlay').classList.remove('open');
   document.getElementById('hamburgerBtn').classList.remove('open');
 }
+var ABAS_OCULTAS = ['reuniao','pauta','rco','campanha','desafioreuniao']; // saíram do menu em 01/12; os dados continuam guardados
 function mostrarTool(nome) {
+  if (ABAS_OCULTAS.indexOf(nome) > -1) nome = 'home';
   var views = { home:'view_home', reuniao:'view_reuniao', oneone:'view_oneone', treinamentos:'view_treinamentos', roleplay:'view_roleplay', pop:'view_pop', pauta:'view_pauta', rco:'view_rco', campanha:'view_campanha', checklist:'view_checklist', chat:'view_chat', podio:'view_podio', agenda:'view_agenda', feedback:'view_feedback', contratos:'view_contratos', cargos:'view_cargos', desafioreuniao:'view_desafioreuniao', provas:'view_provas', dashboard:'view_dashboard', atualizacoes:'view_atualizacoes', pdl:'view_pdl', posvendas:'view_posvendas', daily:'view_daily', mensagens:'view_mensagens', indicacoes:'view_indicacoes', review:'view_review' };
   var crumbs = { home:'Menu Principal', reuniao:'Reunião Semanal', oneone:'One-on-One', treinamentos:'Treinamentos', roleplay:'Role Play', pop:'POP', pauta:'Pauta da Reunião', rco:'Comercial + Operacional', campanha:'Campanha', checklist:'Checklist', chat:'Chat do time', podio:'Pódio · Competição', agenda:'Agenda do time', feedback:'Feedback', contratos:'Contratos', cargos:'Cargos', desafioreuniao:'Desafio Reunião', provas:'Provas', dashboard:'Dashboard de Provas', atualizacoes:'Atualizações', pdl:'Escolha de Líder', posvendas:'Comercial Pós-vendas', daily:'Daily', mensagens:'Central de Mensagens', indicacoes:'Indicações', review:'Ello 360 Review' };
   var adminOnly = ['reuniao','oneone','rco','dashboard','atualizacoes','pdl','mensagens'];
@@ -14182,9 +14137,9 @@ textarea.q-input:focus, .tr-modal input:focus, .tr-modal select:focus, .tr-modal
 (function(){
   var SECOES = [
     { id:'pessoas',     nome:'Gestão de Pessoas',   itens:['atualizacoes','cargos','contratos','pdl','feedback'] },
-    { id:'reunioes',    nome:'Reuniões',            itens:['rco','daily','desafioreuniao','review','oneone','pauta','reuniao'] },
-    { id:'rotina',      nome:'Rotina e Resultados', itens:['agenda','campanha','chat','checklist','indicacoes','mensagens','podio','posvendas'] },
-    { id:'treinamento', nome:'Treinamento',         itens:['dashboard','pop','provas','roleplay','treinamentos'] }
+    { id:'reunioes',    nome:'Reuniões',            itens:['daily','review','oneone'] },
+    { id:'rotina',      nome:'Rotina e Resultados', itens:['agenda','chat','checklist','indicacoes','mensagens','podio','posvendas'] },
+    { id:'treinamento', nome:'Treinamento',         itens:['pop','provas','roleplay','treinamentos'] }
   ];
   var ROTULO = { dashboard:'Dashboard de Provas' };
   var cmp = function(a,b){ return a.localeCompare(b,'pt-BR',{sensitivity:'base'}); };
