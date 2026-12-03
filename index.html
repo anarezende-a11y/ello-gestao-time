@@ -1606,7 +1606,9 @@ window.APPAUTH = window.APPAUTH || {};
 (function(){
   const ADMIN_EMAIL = 'ana.rezende@ellosolar.com';
   // e-mails que não começam com o primeiro nome: força o nome usado nas listas do portal
-  const NOMES_POR_EMAIL = { 'duardogon@gmail.com': 'Eduardo', 'felipe.spezza@gmail.com': 'Felipe Spezza', 'felipe.spezza@ellosolar.com.br': 'Felipe Spezza' };
+  /* Acessos desligados: entram e são desconectados na hora */
+  const EMAILS_BLOQUEADOS = ['duardogon@gmail.com'];
+  const NOMES_POR_EMAIL = { 'felipe.spezza@gmail.com': 'Felipe Spezza', 'felipe.spezza@ellosolar.com.br': 'Felipe Spezza' };
   const nomeDoEmail = e => { const m = String(e||'').trim().toLowerCase(); if (NOMES_POR_EMAIL[m]) return NOMES_POR_EMAIL[m]; if (/spezza/.test(m.split('@')[0])) return 'Felipe Spezza'; return m.split('@')[0]; };
   let fbReady = false;
 
@@ -1659,6 +1661,14 @@ window.APPAUTH = window.APPAUTH || {};
 
   whenFbReady(() => {
     window.fb.onAuthStateChanged(window.fb.auth, async (user) => {
+      if (user && EMAILS_BLOQUEADOS.indexOf(String(user.email||'').trim().toLowerCase()) > -1) {
+        try { await window.fb.signOut(window.fb.auth); } catch(e) {}
+        window.APPAUTH.usuarioAtual = null;
+        document.getElementById('appShell').style.display = 'none';
+        document.getElementById('authScreen').style.display = 'flex';
+        setTimeout(() => { const er = document.getElementById('auth_erro'); if (er) er.textContent = 'Este acesso foi desativado.'; }, 600);
+        return;
+      }
       if (user) {
         const perfil = await garantirUsuario(user);
         window.APPAUTH.usuarioAtual = { uid: user.uid, email: user.email, role: perfil.role, nome: perfil.nome };
@@ -1787,7 +1797,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 01/12 · 16h40</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 03/12 · 11h20</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -3942,7 +3952,10 @@ function aplicarPermissoes(role) {
 /* ===== Equipe única: shared_data/equipe { pessoas:[{nome,cor,ini,ativo}] } =====
    Todas as abas que listam pessoas se ligam aqui (EQUIPE.vincular). Quem sai do time fica "fora do time"
    (os dados antigos continuam guardados), quem entra aparece em todas as abas de uma vez. */
+/* Pessoas que saíram da empresa: somem de todas as listas da plataforma */
+window.PESSOAS_REMOVIDAS = ['Eduardo'];
 window.EQUIPE = (function(){
+  const REMOVIDOS = window.PESSOAS_REMOVIDAS;
   const PADRAO = [
     { nome:'Kuka',    cor:'#059669', ini:'KU', ativo:true },
     { nome:'Thiago',  cor:'#2563EB', ini:'TH', ativo:true },
@@ -3950,7 +3963,6 @@ window.EQUIPE = (function(){
     { nome:'Adriele', cor:'#DB2777', ini:'AD', ativo:true },
     { nome:'Felipe',  cor:'#0891B2', ini:'FE', ativo:true },
     { nome:'Sharon',  cor:'#9333EA', ini:'SH', ativo:true },
-    { nome:'Eduardo', cor:'#0D9488', ini:'ED', ativo:true }
   ];
   const PALETA = ['#0EA5E9','#E11D48','#65A30D','#D97706','#4F46E5','#C026D3','#0F766E','#B45309'];
   const api = { todos: PADRAO.map(p => Object.assign({}, p)), lista: [], carregado: false };
@@ -3971,6 +3983,7 @@ window.EQUIPE = (function(){
   api.tel = function(nome){ const p = api.todos.find(x => x.nome === nome); return p ? p.tel || '' : ''; };
   api.cor = function(nome){ const p = api.todos.find(x => x.nome === nome); return p ? p.cor : '#64748B'; };
   function atualizar(pessoas){
+    pessoas = (pessoas || []).filter(p => REMOVIDOS.indexOf(String(p.nome||'').trim()) < 0);
     api.todos = pessoas.map((p, i) => ({ nome:String(p.nome||'').trim(), cor:p.cor || PALETA[i % PALETA.length], ini:p.ini || iniDe(p.nome), ativo:p.ativo !== false, tel:p.tel || '' })).filter(p => p.nome);
     api.lista = ativos(); api.carregado = true;
     ligados.forEach(l => { try { aplicar(l); l.aoMudar && l.aoMudar(); } catch(e) { console.error('EQUIPE', e); } });
@@ -4182,7 +4195,6 @@ const MEMBROS = [
   { nome:'Adriele', cor:'#DB2777', ini:'AD' },
   { nome:'Felipe',  cor:'#0891B2', ini:'FE' },
   { nome:'Sharon',  cor:'#9333EA', ini:'SH' },
-  { nome:'Eduardo', cor:'#0D9488', ini:'ED' },
 ];
 window.EQUIPE.vincular(MEMBROS, 'indice', () => { try { renderWeekNav(); renderForm(); } catch(e) {} });
 const MOODS = ['😄','🙂','😐','😟','😤'];
@@ -4600,7 +4612,6 @@ const MEMBROS = [
   { nome:'Adriele', cor:'#DB2777', ini:'AD' },
   { nome:'Felipe',  cor:'#0891B2', ini:'FE' },
   { nome:'Sharon',  cor:'#9333EA', ini:'SH' },
-  { nome:'Eduardo', cor:'#0D9488', ini:'ED' },
 ];
 window.EQUIPE.vincular(MEMBROS, 'objs', () => {
   const sel = document.getElementById('personSelect'); if (!sel) return;
@@ -5989,7 +6000,7 @@ render();
 window.RP = window.RP || {};
 (function(){
 const STORAGE_KEY = 'ello_roleplay_sessoes';
-const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon','Eduardo'];
+const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon'];
 window.EQUIPE.vincular(MEMBROS, 'nomes', window.EQUIPE.seAberta('roleplay', () => window.RP.render()));
 let modalId = null;
 let cachedData = null;
@@ -7051,7 +7062,6 @@ const MEMBROS = [
   { nome:'Adriele', cor:'#DB2777', ini:'AD' },
   { nome:'Felipe',  cor:'#0891B2', ini:'FE' },
   { nome:'Sharon',  cor:'#9333EA', ini:'SH' },
-  { nome:'Eduardo', cor:'#0D9488', ini:'ED' },
 ];
 window.EQUIPE.vincular(MEMBROS, 'objs', window.EQUIPE.seAberta('campanha', () => window.CAMP.render()));
 
@@ -8103,16 +8113,6 @@ const DEFS = {
           'Atualizar o status dos grupos e das documentações',
           'Deixar anotado o que fica pendente para amanhã' ] }
     ]
-  },
-  eduardo: {
-    label: 'Eduardo',
-    counters: false,
-    blocks: [
-      { id:'e1', time:'Durante o dia', title:'Atendimento ao cliente', type:'items', hint:'Por enquanto, passe as informações para o Felipe', items:[
-          'Atender o cliente',
-          'Olhar o chat',
-          'Unir as informações e passar para o Felipe' ] }
-    ]
   }
 };
 
@@ -8487,7 +8487,7 @@ window.CHECK.vendaToggle = vendaToggle;
 <script>
 window.FEED = window.FEED || {};
 (function(){
-const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon','Eduardo'];
+const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon'];
 window.EQUIPE.vincular(MEMBROS, 'nomes', window.EQUIPE.seAberta('feedback', () => window.FEED.render()));
 const TIPOS = { positivo:'👍 Positivo', melhoria:'🎯 Ponto de melhoria', alinhamento:'🧭 Alinhamento', advertencia:'⚠️ ADVERTÊNCIA' };
 /* Medida disciplinar progressiva: 1 verbal → 3 escritas → desligamento */
@@ -9042,7 +9042,7 @@ window.FEED.imprimirFeedbackView = imprimirFeedbackView;
 <script>
 window.CONTR = window.CONTR || {};
 (function(){
-const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon','Eduardo'];
+const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon'];
 window.EQUIPE.vincular(MEMBROS, 'nomes', window.EQUIPE.seAberta('contratos', () => window.CONTR.render()));
 const TIPOS = { contrato:'📄 Contrato de Prestação de Serviços', cargo:'🧾 Descritivo de Cargo / OTE', aditivo:'📎 Aditivo Contratual', outro:'📁 Outro documento' };
 
@@ -10794,7 +10794,7 @@ window.PDL.corrLancar = corrLancar;
 <script>
 window.ATUAL = window.ATUAL || {};
 (function(){
-const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon','Eduardo'];
+const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon'];
 window.EQUIPE.vincular(MEMBROS, 'nomes', window.EQUIPE.seAberta('atualizacoes', () => window.ATUAL.render()));
 const TIPOS = { salario:'💰 Aumento salarial', promocao:'🚀 Promoção', cargo:'🧾 Mudança de cargo', outro:'📌 Outro' };
 
@@ -10952,7 +10952,6 @@ const MEMBROS_INFO = [
   { nome:'Adriele', cor:'#DB2777', ini:'AD' },
   { nome:'Felipe',  cor:'#0891B2', ini:'FE' },
   { nome:'Sharon',  cor:'#9333EA', ini:'SH' },
-  { nome:'Eduardo', cor:'#0D9488', ini:'ED' },
 ];
 const MEMBROS = MEMBROS_INFO.map(m => m.nome);
 window.EQUIPE.vincular(MEMBROS_INFO, 'objs');
@@ -11182,7 +11181,7 @@ window.DESAFIO.fecharView = fecharView;
 <script>
 window.PROVAS = window.PROVAS || {};
 (function(){
-const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon','Eduardo'];
+const MEMBROS = ['Kuka','Thiago','Amanda','Adriele','Felipe','Sharon'];
 window.EQUIPE.vincular(MEMBROS, 'nomes', window.EQUIPE.seAberta('provas', () => window.PROVAS.render()));
 const SEGURO_SOLAR_PERGUNTAS = [
   { texto: 'Qual a diferença central entre garantia e seguro?', opcoes: ['Garantia cobre defeitos de fabricação; seguro cobre danos de causa externa', 'Garantia e seguro cobrem exatamente as mesmas coisas', 'Seguro só cobre defeito de fabricação', 'Garantia cobre roubo e furto; seguro não'], correta: 0 },
@@ -11418,7 +11417,7 @@ function listaPessoasTime() {
   try {
     if (window.EQUIPE && Array.isArray(window.EQUIPE.lista)) return window.EQUIPE.lista.map(u => u.nome).filter(Boolean);
   } catch(e) {}
-  return ['Thiago','Sharon','Kuka','Amanda','Adriele','Felipe','Eduardo'];
+  return ['Thiago','Sharon','Kuka','Amanda','Adriele','Felipe'];
 }
 function abrirQuick() {
   const data = getData();
@@ -13242,7 +13241,7 @@ $("#fMes").addEventListener("input", ()=>$("#fMes").dataset.touched="1");
 <script>
 window.DAILY = window.DAILY || {};
 (function(){
-const PESSOAS = ['Adriele','Felipe','Kuka','Sharon','Thiago','Amanda','Eduardo'];
+const PESSOAS = ['Adriele','Felipe','Kuka','Sharon','Thiago','Amanda'];
 window.EQUIPE.vincular(PESSOAS, 'nomes', window.EQUIPE.seAberta('daily', () => window.DAILY.render()));
 let tarefas = {}, tarFiltroP = 'todos', tarFiltroS = 'abertas', fbIds = new Set(), fbCarregado = false, fbSincEm = 0;
 let cache = null, ouvindo = false, editId = null, abaAtual = 'rel', presenca = {}, porPessoa = {}, granolaUrl = '';
@@ -14375,7 +14374,7 @@ body{
     {id:'avisos',nome:'avisos da Ana',desc:'Somente a Ana publica aqui',soAdmin:true},
     {id:'geral',nome:'todos do time',desc:'Conversa com todo mundo — o 🔔 aqui chama a atenção de todos'}
   ];
-  var MEMBROS = ['Ana','Adriele','Sharon','Kuka','Thiago','Amanda','Felipe','Eduardo'];
+  var MEMBROS = ['Ana','Adriele','Sharon','Kuka','Thiago','Amanda','Felipe'];
   try { window.EQUIPE.vincular(MEMBROS, 'chat', function(){ try { var me=eu(); if(me) MEMBROS.forEach(function(m){ if(m!==me) ouvir(dmId(me,m)); }); desenharLado(); } catch(e) {} }); } catch(e) {}
   var ativo = 'avisos', msgs = {}, unsubs = {}, lastRead = {}, presenca = {}, visivel = false;
   var respondendo = null, editando = null, pinados = {}, hbTimer = null, presUnsub = null;
@@ -15378,7 +15377,7 @@ window.MSG = (function(){
 <script>
 window.AGENDA = window.AGENDA || {};
 (function(){
-var DONOS=['Ana','Kuka','Adriele','Sharon','Thiago','Felipe','Amanda','Eduardo','Time'];
+var DONOS=['Ana','Kuka','Adriele','Sharon','Thiago','Felipe','Amanda','Time'];
 var ouvidos={};
 if(window.EQUIPE&&window.EQUIPE.vincular){ window.EQUIPE.vincular(DONOS,'chat',function(){ if(DONOS.indexOf('Time')<0) DONOS.push('Time'); var f=document.getElementById('ag_filtro'); if(f) f.innerHTML=''; if(ouvindo){ ouvindo=false; ouvir(); } try{ render(); }catch(e){} }); if(DONOS.indexOf('Time')<0) DONOS.push('Time'); }
 var TIPOS=[['🗓️','Compromisso'],['👥','One a One'],['🤝','Reunião'],['📞','Ligação'],['📝','Lembrete'],['🎓','Treinamento']];
@@ -15393,7 +15392,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function eu(){ var u=U(); if(!u) return null; if(u.role==='admin') return 'Ana'; var l=norm(u.nome||String(u.email||'').split('@')[0]); return DONOS.filter(function(d){ return d!=='Time'&&d!=='Ana'&&l.indexOf(norm(d))===0; }).sort(function(a,b){ return norm(b).length-norm(a).length; })[0]||null; }
 function ref(d){ return window.fb.doc(window.fb.db,'shared_data','agenda_'+norm(d)); }
 function salvar(d){ var i=document.getElementById('saveInd_agenda'); if(i){ i.textContent='Salvando...'; i.classList.add('show'); } window.fb.setDoc(ref(d),{ev:ev[d]||[],ts:Date.now()}).then(function(){ if(i) i.textContent='✓ Salvo'; }).catch(function(e){ console.error('AGENDA',e); if(i) i.textContent='⚠ Erro ao salvar'; }); }
-function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') autoOO15(); if(d==='Time') autoReview(); render(); },function(){}); }); }
+function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') autoOO15(); if(d==='Time') autoReview(); limparRemovidos(d); render(); },function(){}); }); }
 function fixoTodos(e){ var q=new Date(e.quando), hm=q.getHours()*60+q.getMinutes(), sx=e.rep&&e.rep.dias?e.rep.dias.indexOf(5)>=0:q.getDay()===5;
   return (sx&&hm===990)||(hm===930&&/solar\s*z/i.test(e.titulo||'')); }
 function todosNoFixo(d){ if(!adm()||d==='Time') return; var pes=DONOS.filter(function(x){ return x!=='Time'; }), mud=false;
@@ -15509,6 +15508,11 @@ function autoOO15(){
   render();
   setTimeout(function(){ alert('✅ One-on-Ones quinzenais na agenda (sextas, a partir das 10h, 30 min):\n\n'+linhas.join('\n')+'\n\nA 1ª turma começa em '+pl.ini.split('-').reverse().join('/')+' e a 2ª na sexta seguinte, alternando. Para mudar algum horário, use 👥 Agendar One-on-Ones.'); },300);
 }
+function limparRemovidos(d){
+  if(!adm()||(d!=='Ana'&&d!=='Time')) return; var rm=window.PESSOAS_REMOVIDAS||[], mud=false;
+  ev[d]=(ev[d]||[]).filter(function(e){ if(e.oo&&rm.indexOf(e.oo)>-1){ mud=true; return false; } if(e.com&&e.com.some(function(p){ return rm.indexOf(p)>-1; })){ e.com=e.com.filter(function(p){ return rm.indexOf(p)<0; }); mud=true; } return true; });
+  if(mud) salvar(d);
+}
 var reviewFeito=false;
 function autoReview(){
   if(reviewFeito||!adm()||!flagsAg||flagsAg.review360||!Object.prototype.hasOwnProperty.call(ev,'Time')) return;
@@ -15558,7 +15562,7 @@ var ROTINA=[
  {k:'funil',t:'🤝',n:'Revisão do funil comercial',f:'s',wd:3,h:'10:00',dur:30,on:1,dica:'Cards parados, retornos e negociações'},
  {k:'role',t:'🎓',n:'Role play de vendas',f:'q',wd:4,h:'14:00',dur:30,on:1,dica:'Objeções de seguro, preventiva e expansão'},
  {k:'nps',t:'🤝',n:'NPS: análise dos detratores (Adriele conduz)',f:'p',wd:2,h:'10:00',dur:45,on:1,dica:'Uma ação por detrator'},
- {k:'triagem',t:'👥',n:'Acompanhamento da Triagem',f:'s',wd:4,h:'11:00',dur:20,on:1,com:['Eduardo','Felipe Spezza'],dica:'Só você + Eduardo e Felipe Spezza'},
+ {k:'triagem',t:'👥',n:'Acompanhamento da Triagem',f:'s',wd:4,h:'11:00',dur:20,on:1,com:['Felipe Spezza'],dica:'Só você + Felipe Spezza'},
  {k:'fech',t:'🤝',n:'Fechamento do mês e reconhecimento',f:'u',wd:5,h:'14:00',dur:45,on:1,dica:'Resultado, aprendizados e destaques'},
  {k:'ensino',t:'🎓',n:'Treinamento "Eu ensino" (um liderado apresenta)',f:'p',wd:5,h:'16:30',dur:60,on:1,sub:1,dica:'No lugar do treinamento da 1ª sexta'},
  {k:'escuta',t:'🎓',n:'Escuta de atendimento',f:'p',wd:3,h:'14:00',dur:45,on:1,dica:'Ouvir 2–3 atendimentos reais e dar feedback'},
@@ -15578,7 +15582,7 @@ function rotina(){
   var seg=new Date(); seg.setDate(seg.getDate()+((8-seg.getDay())%7||7)); var ini=isoDia(seg.getTime());
   var dias=[[1,'Segunda'],[2,'Terça'],[3,'Quarta'],[4,'Quinta'],[5,'Sexta']];
   m=document.createElement('div'); m.id='agModal';
-  m.innerHTML='<div class="box" style="width:min(860px,96vw)"><h3>📌 Rotina do time</h3><div style="font-size:12.5px;opacity:.8;line-height:1.5">Acompanhamentos e treinamentos fixos. Entram para o time todo (com alerta para cada um), menos a Triagem, que é só com o Eduardo e o Felipe Spezza. Ajuste o que quiser; se bater com algo da sua agenda, fica vermelho.</div>'+
+  m.innerHTML='<div class="box" style="width:min(860px,96vw)"><h3>📌 Rotina do time</h3><div style="font-size:12.5px;opacity:.8;line-height:1.5">Acompanhamentos e treinamentos fixos. Entram para o time todo (com alerta para cada um), menos a Triagem, que é só com o Felipe Spezza. Ajuste o que quiser; se bater com algo da sua agenda, fica vermelho.</div>'+
    '<label>Começar a partir de</label><input type="date" id="rt_ini" value="'+ini+'">'+
    '<div style="margin-top:6px">'+ROTINA.map(function(r){ var e=ja[r.k]; return '<div class="rt-row" data-k="'+r.k+'"><input type="checkbox" class="rt_c" '+(r.on&&!e?'checked':'')+' style="width:auto"><div><b>'+r.t+' '+esc(r.n)+'</b>'+(e?' <span style="font-size:11px;color:#3ddc84">✓ já na agenda</span>':'')+'<div style="font-size:11.5px;opacity:.65">'+esc(r.dica)+'</div><div class="rt_st" style="font-size:11.5px"></div></div><select class="rt_f">'+FREQ.map(function(f){ return '<option value="'+f[0]+'"'+(f[0]===r.f?' selected':'')+'>'+f[1]+'</option>'; }).join('')+'</select><select class="rt_d">'+dias.map(function(d){ return '<option value="'+d[0]+'"'+(d[0]===r.wd?' selected':'')+'>'+d[1]+'</option>'; }).join('')+'</select><input type="time" class="rt_h" value="'+r.h+'"><span style="font-size:11.5px;opacity:.7">'+r.dur+' min</span></div>'; }).join('')+'</div>'+
    '<div class="bt"><button id="rt_x">Cancelar</button><button class="ok" id="rt_ok">Agendar</button></div></div>';
