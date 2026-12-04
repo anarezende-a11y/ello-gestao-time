@@ -1089,6 +1089,13 @@ body {
 .oo-perfil-i.vazio{opacity:.5}.oo-perfil-n{font-size:11.5px;color:var(--muted);margin-top:8px}
 .oo-comp-ant{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(62,227,154,.35);background:rgba(62,227,154,.07);font-size:13.5px;color:var(--text)}
 .oo-comp-ant select,.oo-tema{padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--card2,rgba(255,255,255,.06));color:var(--text);font:inherit}
+
+.ool-card{border:1px solid var(--border);border-radius:14px;background:var(--card,rgba(255,255,255,.05));margin-bottom:10px;color:var(--text);overflow:hidden}
+.ool-card summary{cursor:pointer;padding:12px 14px;font-size:15px;display:flex;gap:6px;align-items:center}.ool-card summary span{margin-left:auto;font-size:12px;color:var(--muted)}
+.ool-body{padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.ool-b h5{margin:0 0 6px;font-size:13px;color:var(--laranja,#FD7400);text-transform:uppercase;letter-spacing:.04em}
+.ool-q{margin-bottom:6px;font-size:14px;line-height:1.5}.ool-q span{display:block;font-size:12px;color:var(--muted)}
+.ool-ac{font-size:14px;margin-bottom:4px}.ool-ac.ok{opacity:.6}.ool-ac small{color:var(--muted)}
 </style>
 <style id="pv-style">
 /* ===== Módulo Comercial Pós-vendas (CSS escopado em #mod-posvendas) ===== */
@@ -1738,7 +1745,7 @@ window.APPAUTH = window.APPAUTH || {};
     <span class="di-icon">🏠</span> Menu Principal
   </button>
   <div class="drawer-section-label">Ferramentas</div>
-  <button class="drawer-item admin-only" id="di_oneone" onclick="mostrarTool('oneone')">
+  <button class="drawer-item" id="di_oneone" onclick="mostrarTool('oneone')">
     <span class="di-icon">💬</span> One-on-One
   </button>
   <button class="drawer-item" id="di_treinamentos" onclick="mostrarTool('treinamentos')">
@@ -1797,7 +1804,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 04/12 · 11h45</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 04/12 · 13h30</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -1816,7 +1823,7 @@ window.APPAUTH = window.APPAUTH || {};
     </div>
     <div id="home_dashboard" class="home-dashboard"></div>
     <div class="home-cards">
-      <button class="home-card c-oneone admin-only" onclick="mostrarTool('oneone')">
+      <button class="home-card c-oneone" onclick="mostrarTool('oneone')">
         <div class="hc-icon">💬</div>
         <div class="hc-title">One-on-One</div>
         <div class="hc-desc">Conversas individuais com cada liderado: lado pessoal e profissional, feedback nos dois sentidos e combinados.</div>
@@ -3894,7 +3901,7 @@ function mostrarTool(nome) {
   if (ABAS_OCULTAS.indexOf(nome) > -1) nome = 'home';
   var views = { home:'view_home', reuniao:'view_reuniao', oneone:'view_oneone', treinamentos:'view_treinamentos', roleplay:'view_roleplay', pop:'view_pop', pauta:'view_pauta', rco:'view_rco', campanha:'view_campanha', checklist:'view_checklist', chat:'view_chat', podio:'view_podio', agenda:'view_agenda', feedback:'view_feedback', contratos:'view_contratos', cargos:'view_cargos', desafioreuniao:'view_desafioreuniao', provas:'view_provas', dashboard:'view_dashboard', atualizacoes:'view_atualizacoes', pdl:'view_pdl', posvendas:'view_posvendas', daily:'view_daily', mensagens:'view_mensagens', indicacoes:'view_indicacoes', review:'view_review' };
   var crumbs = { home:'Menu Principal', reuniao:'Reunião Semanal', oneone:'One-on-One', treinamentos:'Treinamentos', roleplay:'Role Play', pop:'POP', pauta:'Pauta da Reunião', rco:'Comercial + Operacional', campanha:'Campanha', checklist:'Checklist', chat:'Chat do time', podio:'Pódio · Competição', agenda:'Agenda do time', feedback:'Feedback', contratos:'Contratos', cargos:'Cargos', desafioreuniao:'Desafio Reunião', provas:'Provas', dashboard:'Dashboard de Provas', atualizacoes:'Atualizações', pdl:'Escolha de Líder', posvendas:'Comercial Pós-vendas', daily:'Daily', mensagens:'Central de Mensagens', indicacoes:'Indicações', review:'Ello 360 Review' };
-  var adminOnly = ['reuniao','oneone','rco','dashboard','atualizacoes','pdl','mensagens'];
+  var adminOnly = ['reuniao','rco','dashboard','atualizacoes','pdl','mensagens'];
   var user = window.APPAUTH && window.APPAUTH.usuarioAtual;
   if (user && user.role === 'liderado' && adminOnly.indexOf(nome) > -1) {
     nome = 'home';
@@ -3910,6 +3917,7 @@ function mostrarTool(nome) {
   fecharDrawer();
   try { localStorage.setItem('ello_tool_ativa', nome); } catch(e) {}
   if (nome === 'mensagens' && window.MSG) window.MSG.render();
+  if (nome === 'oneone' && window.OO && window.OO.entrar) window.OO.entrar();
   if (nome === 'indicacoes' && window.IND) window.IND.render();
   if (nome === 'review' && window.REV) window.REV.render();
   if (nome === 'treinamentos' && window.TR) window.TR.render();
@@ -4633,6 +4641,7 @@ function getData() {
 function setData(d) { const txt = JSON.stringify(d); localStorage.setItem(STORAGE_KEY, txt); nuvemOO.salvar(txt); }
 const nuvemOO = window.ELLO_NUVEM(STORAGE_KEY, 'one_on_one', function(){
   const v = document.getElementById('view_oneone');
+  if (!ooSouAdmin()) { if (v && v.classList.contains('active')) renderLiderado(); return; }
   if (v && v.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if (!pessoaAtual) return;
   const n = getConversas(pessoaAtual).length;
@@ -5174,6 +5183,52 @@ function antigosHTML(conv){
   if(!it.length) return '';
   return `<details class="oo-perfil" style="border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.03)"><summary>📎 Respostas do formato anterior <span>${it.length} campo${it.length>1?'s':''} · já copiadas para o roteiro novo</span></summary><div class="oo-perfil-g">${it.map(a => `<div class="oo-perfil-i"><b>${a[1]}</b><div>${escOO(conv[a[0]])}</div></div>`).join('')}</div></details>`;
 }
+/* ===== Visão do liderado: vê só os próprios One-on-Ones (sem as anotações privadas da Ana) ===== */
+function ooSouAdmin(){ const u = window.APPAUTH && window.APPAUTH.usuarioAtual; return !!u && u.role === 'admin'; }
+function ooMeuNome(){
+  const u = window.APPAUTH && window.APPAUTH.usuarioAtual; if(!u) return '';
+  const nz = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const c = nz(u.nome || String(u.email||'').split('@')[0]);
+  return (MEMBROS.find(m => nz(m.nome) === c) || MEMBROS.filter(m => c.indexOf(nz(m.nome)) === 0).sort((a,b) => nz(b.nome).length - nz(a.nome).length)[0] || {}).nome || '';
+}
+function entrarOO(){
+  const adm = ooSouAdmin(), bar = document.querySelector('#view_oneone .person-select-bar'), pdf = document.querySelector('#view_oneone .tool-subbar .btn-ghost');
+  if(bar) bar.style.display = adm ? '' : 'none'; if(pdf) pdf.style.display = adm ? '' : 'none';
+  if(!adm){ document.getElementById('historyNav').style.display = 'none'; renderLiderado(); }
+}
+function renderLiderado(){
+  const nome = ooMeuNome(), W = document.getElementById('mainWrap_o'); if(!W) return;
+  if(!nome){ W.innerHTML = '<div class="empty-state"><div class="es-icon">🤝</div><div class="es-title">Não encontrei seu nome no time</div><div class="es-sub">Fale com a Ana para conferir seu cadastro.</div></div>'; return; }
+  const convs = getConversas(nome).map((c, i) => Object.assign({ _i:i }, c)).filter(c => c && c.meta_data).sort((a,b) => b.meta_data.localeCompare(a.meta_data));
+  const prox = ooProx(nome), esc = escOO;
+  const linha = (q, v) => (v||'').trim() ? `<div class="ool-q"><span>${q}</span><div>${esc(v)}</div></div>` : '';
+  const bloco = (tit, corpo) => corpo.replace(/\s/g,'') ? `<div class="ool-b"><h5>${tit}</h5>${corpo}</div>` : '';
+  const perfil = (() => { const p = {}; getConversas(nome).forEach(c => { if(c && c.v === 2 && c.dev_tema && (c.dev_resp||'').trim()) p[c.dev_tema] = c.dev_resp.trim(); });
+    const ks = Object.keys(p); return ks.length ? `<div class="oo-perfil"><b>🧭 Seu perfil</b><div class="oo-perfil-g">${OO_TEMAS.filter(t => p[t.id]).map(t => `<div class="oo-perfil-i"><b>${t.t}</b><div>${esc(p[t.id])}</div></div>`).join('')}</div></div>` : ''; })();
+  const cards = convs.map(c => {
+    const acoes = (c.acoes||[]).filter(a => a && (a.texto||'').trim());
+    let corpo;
+    if(c.v === 2){
+      corpo = bloco('🤝 Conexão', linha('Como você chegou', c.con_chegou) + linha('O que aconteceu de bom', c.con_bom)) +
+        bloco('🗣️ Sua pauta', linha('O que você trouxe', c.pauta_liderado)) +
+        bloco('💎 O que você tem de melhor', linha('Quando você se sentiu mais você', c.melhor_momento) + linha('O que te deu orgulho', c.orgulho) + linha('💛 O que a Ana viu de melhor em você', c.melhor_visto)) +
+        bloco('🪫 Onde trava', linha('O que tirou sua energia', c.energia_tirou) + linha('O que você quer aprender', c.aprender) + linha('Como a Ana pode te ajudar', c.ajuda)) +
+        bloco('🌱 Desenvolvimento', (c.dev_resp||'').trim() ? linha(ooTema(c.dev_tema).t + ' · ' + ooTema(c.dev_tema).q, c.dev_resp) : '') +
+        bloco('🔄 Feedback', linha('👤 Da Ana para você', c.feedback_lider) + linha('💬 Seu para a Ana', c.feedback_liderado)) +
+        bloco('🎯 Seu compromisso até o próximo 1:1', linha('', c.compromisso));
+    } else {
+      corpo = bloco('🗣️ Sua pauta', linha('O que você trouxe', c.pauta_liderado)) +
+        bloco('📊 Profissional', linha('Resultados', c.resultados) + linha('Dificuldades', c.dificuldades_prof) + linha('Prioridades', c.prioridades_prox)) +
+        bloco('🔄 Feedback', linha('👤 Da Ana para você', c.feedback_lider) + linha('💬 Seu para a Ana', c.feedback_liderado) + linha('🏆 Reconhecimento', c.reconhecimento)) +
+        bloco('🚀 Carreira', linha('', c.carreira));
+    }
+    corpo += acoes.length ? `<div class="ool-b"><h5>✅ Combinados</h5>${acoes.map(a => `<div class="ool-ac${a.done?' ok':''}">${a.done?'✅':'⬜'} ${esc(a.texto)}${a.resp ? ` <small>· ${esc(a.resp)}</small>` : ''}</div>`).join('')}</div>` : '';
+    return `<details class="ool-card"${c === convs[0] ? ' open' : ''}><summary><b>${formatDate(c.meta_data)}</b>${c.conversa_label ? ' · ' + esc(c.conversa_label) : ''}<span>${c.proxima_data ? 'próximo: ' + formatDate(c.proxima_data) : ''}</span></summary><div class="ool-body">${corpo || '<div class="ool-q"><div style="opacity:.6">Sem anotações nesta conversa.</div></div>'}</div></details>`;
+  }).join('');
+  W.innerHTML = `<div class="form-header"><div class="fh-icon">🤝</div><div><div class="fh-title">Meus One-on-Ones</div><div class="fh-desc">As conversas a cada 15 dias com a Ana: o que conversamos, o feedback e os combinados.${prox ? ' <b>Próximo: ' + ooDataBR(prox) + '</b>' : ''}</div></div></div>
+    ${perfil}${convs.length ? cards : '<div class="empty-state"><div class="es-icon">📅</div><div class="es-title">Nenhum One-on-One registrado ainda</div><div class="es-sub">Depois da sua primeira conversa com a Ana, ela aparece aqui.</div></div>'}`;
+}
+
 function trocarTema(id){ const q = document.getElementById('dev_q'); if(q) q.textContent = '"' + ooTema(id).q + '"'; autosave(); }
 
 function renderCarryover() {
@@ -5303,6 +5358,7 @@ popularSelect();
   window.OO.abrirPessoa = abrirPessoa;
   window.OO.trocarTema = trocarTema;
   window.OO.converterV2 = converterV2;
+  window.OO.entrar = entrarOO;
   window.OO.voltarPainel = voltarPainel;
   window.OO.autosave = autosave;
   window.OO.emptyStateHTML = emptyStateHTML;
