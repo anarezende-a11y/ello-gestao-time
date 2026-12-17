@@ -1813,7 +1813,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 17/12 · 08h45</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 17/12 · 09h15</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2704,7 +2704,7 @@ window.REV = (function(){
     </div>
     <div class="tr-modal-foot">
       <button class="tr-btn-delete" id="feed_delete_btn" onclick="window.FEED.excluirFeedback()">🗑️ Excluir</button>
-      <button class="tr-btn-delete" id="feed_print_btn" style="display:none;" onclick="window.FEED.imprimirFeedback()">🖨️ Imprimir</button>
+      <button class="tr-btn-delete" id="feed_print_btn" style="display:none;" onclick="window.FEED.imprimirFeedback()" title="Registra na plataforma e abre o documento para imprimir e assinar">🖨️ Salvar e imprimir</button>
       <button class="btn btn-amber" onclick="window.FEED.salvarFeedback()">💾 Salvar</button>
     </div>
   </div>
@@ -8889,7 +8889,7 @@ function novoFeedback() {
   document.getElementById('feed_thread_input').value = '';
   document.getElementById('feed_statusAceite').style.display = 'none';
   document.getElementById('feed_delete_btn').style.display = 'none';
-  document.getElementById('feed_print_btn').style.display = 'none';
+  document.getElementById('feed_print_btn').style.display = 'inline-block';
   document.getElementById('feedModalOverlay').classList.add('open');
 }
 
@@ -8927,23 +8927,27 @@ function salvarFeedback() {
   const data = document.getElementById('feed_data').value;
   const tipo = document.getElementById('feed_tipo').value;
   const texto = document.getElementById('feed_texto').value.trim();
-  if (!liderado || !texto) { alert('Escolhe o liderado e escreve o feedback.'); return; }
+  if (!liderado || !texto) { alert('Escolhe o liderado e escreve o feedback.'); return null; }
   const nivel = tipo === 'advertencia' ? document.getElementById('feed_nivel').value : '';
-  if (tipo === 'advertencia' && !modalId && !confirm('Registrar ' + NIVEIS[nivelIdx(nivel)].nome.toUpperCase() + ' para ' + liderado + '?\n\nIsso fica no histórico disciplinar da pessoa.')) return;
+  if (tipo === 'advertencia' && !modalId && !confirm('Registrar ' + NIVEIS[nivelIdx(nivel)].nome.toUpperCase() + ' para ' + liderado + '?\n\nIsso fica no histórico disciplinar da pessoa.')) return null;
+  let salvoItem = null;
   const d = getData();
   if (!d.lista) d.lista = [];
   if (modalId) {
     const item = d.lista.find(x => x.id === modalId);
     if (item) { item.liderado = liderado; item.data = data; item.tipo = tipo; item.texto = texto; if (nivel) item.nivel = nivel; else delete item.nivel; }
+    salvoItem = item;
   } else {
     const novo = { id: 'f_' + Date.now(), liderado, data, tipo, texto, resposta:'', criadoEm: Date.now() };
     if (nivel) novo.nivel = nivel;
     d.lista.push(novo);
+    salvoItem = novo;
   }
   cachedData = d;
   salvar();
   fecharModal();
   render();
+  return salvoItem;
 }
 
 function excluirFeedback() {
@@ -9066,48 +9070,81 @@ window.FEED.aceitarFeedback = aceitarFeedback;
 window.FEED.enviarMensagemAdmin = enviarMensagemAdmin;
 window.FEED.enviarMensagemLiderado = enviarMensagemLiderado;
 function montarPrintArea(f) {
-  const dataFmt = f.data ? f.data.split('-').reverse().join('/') : '';
-  const area = document.getElementById('feedPrintArea');
-  area.innerHTML = `
-    <div class="fp-header">
-      <div>
-        <div class="fp-brand">ELLO SOLAR</div>
-        <div class="fp-brand-sub">Energia Renovável · Gestão do Time</div>
-      </div>
-      <div class="fp-tag">${escapeHTML(TIPOS[f.tipo] || 'Feedback')}</div>
-    </div>
-    <h1>${f.tipo === 'advertencia' ? 'Advertência · ' + NIVEIS[nivelIdx(f.nivel)].nome : 'Registro de Feedback'}</h1>
-    <div class="rp-meta">Liderado(a): <b>${escapeHTML(f.liderado)}</b> &nbsp;·&nbsp; Data: ${dataFmt}</div>
-    ${f.tipo === 'advertencia' ? '<div class="fp-body" style="border:1px solid #c00; padding:10px; margin-bottom:10px;"><b>Medida disciplinar progressiva:</b> 1 advertência verbal → 3 advertências escritas → desligamento. Esta é a <b>' + NIVEIS[nivelIdx(f.nivel)].nome + '</b>. ' + (nivelIdx(f.nivel) === NIVEIS.length - 1 ? 'Na próxima ocorrência, o caminho é o desligamento.' : 'Próximo passo, se houver reincidência: ' + proximoPasso(nivelIdx(f.nivel)) + '.') + (f.aceito ? ' Ciência registrada na plataforma em ' + formatarDataHora(f.aceitoEm) + '.' : '') + '</div>' : ''}
-    <div class="fp-body">${escapeHTML(f.texto)}</div>
-    ${getMensagens(f).length ? `<h2>Conversa</h2>` + getMensagens(f).map(m => `<div class="fp-resposta"><b>${m.de==='admin'?'Ana':escapeHTML(f.liderado)}:</b> ${escapeHTML(m.texto)}</div>`).join('') : ''}
-    <div class="fp-sign-row">
-      <div class="fp-sign-col">
-        <div class="fp-sign-line"></div>
-        <div class="fp-sign-name">${escapeHTML(f.liderado)}</div>
-        <div class="fp-sign-role">Colaborador(a)</div>
-      </div>
-      <div class="fp-sign-col">
-        <div class="fp-sign-line"></div>
-        <div class="fp-sign-name">Ana Rezende</div>
-        <div class="fp-sign-role">Gestão · Ello Solar</div>
-      </div>
-    </div>
-  `;
-  area.classList.add('show');
-  document.body.classList.add('feed-print-mode');
-  setTimeout(() => {
-    window.print();
-    area.classList.remove('show');
-    document.body.classList.remove('feed-print-mode');
-  }, 80);
+  /* Documento formal (abre numa janela própria para imprimir/salvar em PDF e assinar) */
+  const NOMES = { 'Kuka':'Luiz Mariano', 'Adriele':'Adriele Bial Esquivel Berto', 'Felipe Spezza':'Felipe Spezzacatena', 'Felipe':'Felipe Passos' };
+  const nome = NOMES[f.liderado] || f.liderado;
+  const dataFmt = f.data ? f.data.split('-').reverse().join('/') : '____/____/______';
+  const ext = f.data ? new Date(f.data + 'T12:00:00').toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) : '____ de ______________ de ______';
+  const adv = f.tipo === 'advertencia';
+  const idx = adv ? nivelIdx(f.nivel) : -1, nv = adv ? NIVEIS[idx] : null;
+  const prox = adv ? (idx >= NIVEIS.length - 1 ? 'desligamento' : NIVEIS[idx + 1].nome) : '';
+  const TIT = { positivo:'Registro de Feedback Positivo', melhoria:'Registro de Feedback · Ponto de Melhoria', alinhamento:'Registro de Alinhamento', advertencia:'Advertência Disciplinar' };
+  const esc = escapeHTML;
+  const texto = esc(f.texto || '').replace(/\n/g, '<br>') || '<span class="linhas"></span><span class="linhas"></span><span class="linhas"></span><span class="linhas"></span>';
+  const conversa = getMensagens(f).length ? `<h2>Manifestação registrada na plataforma</h2>` + getMensagens(f).map(m => `<p class="msg"><b>${m.de==='admin' ? 'Ana Rezende' : esc(nome)}:</b> ${esc(m.texto)}</p>`).join('') : '';
+  const escada = adv ? `<div class="escada">${NIVEIS.map((n, i) => `<span class="${i < idx ? 'feito' : i === idx ? 'atual' : ''}">${n.curto}</span>`).join('<i>›</i>')}<i>›</i><span class="${'fim'}">Desligamento</span></div>` : '';
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(TIT[f.tipo] || 'Feedback')} – ${esc(nome)} – ${dataFmt}</title>
+<style>
+@page{size:A4;margin:14mm 16mm 12mm}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:12.5px;line-height:1.55}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F7941D;padding-bottom:8px;margin-bottom:14px}
+.marca{font-size:20px;font-weight:800;color:#004258;letter-spacing:.06em}.marca small{display:block;font-size:10px;font-weight:600;color:#667;letter-spacing:.12em}
+.doc{font-size:10px;color:#667;text-align:right}
+h1{font-size:19px;margin:0 0 2px;color:#004258;text-transform:uppercase;letter-spacing:.03em}
+.sub{font-size:12px;color:#b45309;font-weight:700;margin-bottom:14px}
+table.id{width:100%;border-collapse:collapse;margin-bottom:16px}table.id td{border:1px solid #ccd;padding:7px 9px;font-size:12px}table.id td.k{background:#f2f5f6;font-weight:700;width:28%}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#004258;border-bottom:1px solid #ccd;padding-bottom:3px;margin:14px 0 7px}
+.caixa{border:1px solid #ccd;border-radius:4px;padding:9px 12px;min-height:70px}
+.linhas{display:block;border-bottom:1px solid #999;height:22px}
+.alerta{border:1.5px solid #b91c1c;background:#fff5f5;padding:9px 12px;border-radius:4px;margin:10px 0}
+.escada{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px;font-size:11px}.escada span{border:1px solid #aab;border-radius:99px;padding:2px 9px;color:#667}
+.escada span.feito{background:#fde2e2;border-color:#e99;color:#900}.escada span.atual{background:#b91c1c;border-color:#b91c1c;color:#fff;font-weight:800}.escada span.fim{border-style:dashed;color:#900}.escada i{color:#aab;font-style:normal}
+.decl{margin-top:16px;font-size:12px}
+.local{margin:14px 0 26px}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}.ass div{text-align:center;font-size:11.5px}.ass .l{border-top:1px solid #111;margin-bottom:4px;height:1px}
+.ass b{display:block;font-size:12px}.recusa{margin-top:18px;font-size:11px;color:#334;border:1px dashed #99a;padding:8px 10px}
+.msg{margin:0 0 6px}
+.rod{margin-top:14px;font-size:9.5px;color:#889;text-align:center}
+.print-btn{position:fixed;top:12px;right:12px;padding:10px 16px;border:0;border-radius:10px;background:#F7941D;color:#fff;font-weight:800;cursor:pointer}
+@media print{.print-btn{display:none}}
+</style></head><body>
+<button class="print-btn" onclick="print()">🖨️ Imprimir / Salvar PDF</button>
+<div class="top"><div class="marca">ELLO SOLAR<small>ELLO REPRESENTAÇÕES E NEGÓCIOS LTDA · PÓS-VENDA</small></div><div class="doc">Documento interno<br>Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>
+<h1>${esc(TIT[f.tipo] || 'Registro de Feedback')}</h1>
+<div class="sub">${adv ? esc(nv.nome) : '&nbsp;'}</div>
+<table class="id">
+<tr><td class="k">Colaborador(a)</td><td>${esc(nome)}</td></tr>
+<tr><td class="k">Data do registro</td><td>${dataFmt}</td></tr>
+<tr><td class="k">Responsável</td><td>Ana Rezende · Gestora de Pós-Venda</td></tr>
+${adv ? `<tr><td class="k">Nível da medida</td><td><b>${esc(nv.nome)}</b></td></tr>` : ''}
+</table>
+${adv ? `<div class="alerta"><b>Medida disciplinar progressiva da Ello Solar:</b> 1 advertência verbal → 3 advertências escritas → desligamento.${escada}<div style="margin-top:6px">Esta é a <b>${esc(nv.nome)}</b>. Em caso de reincidência, o próximo passo será: <b>${esc(prox)}</b>.</div></div>` : ''}
+<h2>${adv ? 'Descrição dos fatos' : 'Feedback'}</h2>
+<div class="caixa">${texto}</div>
+${adv ? `<p style="margin-top:12px">Pelo presente documento, o(a) colaborador(a) acima identificado(a) fica formalmente <b>advertido(a)</b> pelos fatos descritos, sendo orientado(a) a corrigir a conduta. A repetição poderá resultar na aplicação das medidas seguintes previstas acima.</p>` : ''}
+<h2>Combinado / próximos passos</h2>
+<div class="caixa" style="min-height:60px"><span class="linhas"></span><span class="linhas"></span></div>
+${conversa}
+<div class="decl"><b>Declaração de ciência:</b> declaro que recebi uma via deste documento e tomei ciência do seu conteúdo. ${adv ? 'A assinatura confirma o recebimento e a ciência, e não significa, necessariamente, concordância com o teor.' : ''}</div>
+<div class="local">Itajaí (SC), ${ext}.</div>
+<div class="ass">
+<div><div class="l"></div><b>${esc(nome)}</b>Colaborador(a)</div>
+<div><div class="l"></div><b>Ana Rezende</b>Gestora de Pós-Venda · Ello Solar</div>
+${adv ? `<div><div class="l"></div><b>Testemunha 1</b>Nome e CPF: ______________________</div><div><div class="l"></div><b>Testemunha 2</b>Nome e CPF: ______________________</div>` : ''}
+</div>
+${adv ? `<div class="recusa"><b>Em caso de recusa em assinar:</b> as testemunhas acima declaram que o conteúdo deste documento foi lido e apresentado ao(à) colaborador(a), que se recusou a assinar, em ____/____/______.</div>` : ''}
+<div class="rod">Ello Solar · Gestão do Time · Registro gerado pela plataforma</div>
+<script>setTimeout(function(){ print(); }, 400);<\/script>
+</body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { alert('Libere as janelas pop-up deste site para imprimir.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
 }
 
 function imprimirFeedback() {
-  if (!modalId) return;
-  const f = (getData().lista || []).find(x => x.id === modalId);
-  if (!f) return;
-  montarPrintArea(f);
+  /* salva na plataforma (fica registrado) e abre o documento formal para imprimir e assinar */
+  const item = salvarFeedback();
+  if (item) montarPrintArea(item);
 }
 
 function imprimirFeedbackView() {
