@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h10</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h15</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -9157,26 +9157,26 @@ function montarPrintArea(f) {
   const escada = adv ? `<div class="escada">${NIVEIS.map((n, i) => `<span class="${i < idx ? 'feito' : i === idx ? 'atual' : ''}">${n.curto}</span>`).join('<i>›</i>')}<i>›</i><span class="${'fim'}">Desligamento</span></div>` : '';
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(TIT[f.tipo] || 'Feedback')} – ${esc(nome)} – ${dataFmt}</title>
 <style>
-@page{size:A4;margin:14mm 16mm 12mm}
-*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:12.5px;line-height:1.55}
-.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F7941D;padding-bottom:8px;margin-bottom:14px}
+@page{size:A4;margin:11mm 15mm 10mm}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:12px;line-height:1.42}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F7941D;padding-bottom:6px;margin-bottom:10px}
 .marca{font-size:20px;font-weight:800;color:#004258;letter-spacing:.06em}.marca small{display:block;font-size:10px;font-weight:600;color:#667;letter-spacing:.12em}
 .doc{font-size:10px;color:#667;text-align:right}
 h1{font-size:19px;margin:0 0 2px;color:#004258;text-transform:uppercase;letter-spacing:.03em}
-.sub{font-size:12px;color:#b45309;font-weight:700;margin-bottom:14px}
-table.id{width:100%;border-collapse:collapse;margin-bottom:16px}table.id td{border:1px solid #ccd;padding:7px 9px;font-size:12px}table.id td.k{background:#f2f5f6;font-weight:700;width:28%}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#004258;border-bottom:1px solid #ccd;padding-bottom:3px;margin:14px 0 7px}
+.sub{font-size:12px;color:#b45309;font-weight:700;margin-bottom:10px}
+table.id{width:100%;border-collapse:collapse;margin-bottom:10px}table.id td{border:1px solid #ccd;padding:5px 9px;font-size:12px}table.id td.k{background:#f2f5f6;font-weight:700;width:28%}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#004258;border-bottom:1px solid #ccd;padding-bottom:3px;margin:10px 0 6px}
 .caixa{border:1px solid #ccd;border-radius:4px;padding:9px 12px;min-height:70px}
-.linhas{display:block;border-bottom:1px solid #999;height:22px}
+.linhas{display:block;border-bottom:1px solid #999;height:20px}
 .alerta{border:1.5px solid #b91c1c;background:#fff5f5;padding:9px 12px;border-radius:4px;margin:10px 0}
 .escada{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px;font-size:11px}.escada span{border:1px solid #aab;border-radius:99px;padding:2px 9px;color:#667}
 .escada span.feito{background:#fde2e2;border-color:#e99;color:#900}.escada span.atual{background:#b91c1c;border-color:#b91c1c;color:#fff;font-weight:800}.escada span.fim{border-style:dashed;color:#900}.escada i{color:#aab;font-style:normal}
-.decl{margin-top:16px;font-size:12px}
-.local{margin:14px 0 26px}
+.decl{margin-top:10px;font-size:11.5px}
+.local{margin:10px 0 30px}
 .ass{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}.ass div{text-align:center;font-size:11.5px}.ass .l{border-top:1px solid #111;margin-bottom:4px;height:1px}
 .ass b{display:block;font-size:12px}.recusa{margin-top:18px;font-size:11px;color:#334;border:1px dashed #99a;padding:8px 10px}
 .msg{margin:0 0 6px}
-.rod{margin-top:14px;font-size:9.5px;color:#889;text-align:center}
+.rod{margin-top:10px;font-size:9.5px;color:#889;text-align:center}
 .print-btn{position:fixed;top:12px;right:12px;padding:10px 16px;border:0;border-radius:10px;background:#F7941D;color:#fff;font-weight:800;cursor:pointer}
 @media print{.print-btn{display:none}}
 </style></head><body>
@@ -9202,9 +9202,9 @@ ${conversa}
 <div class="ass">
 <div><div class="l"></div><b>${esc(nome)}</b>Colaborador(a)</div>
 <div><div class="l"></div><b>Ana Rezende</b>Gestora de Pós-Venda · Ello Solar</div>
-${adv ? `<div><div class="l"></div><b>Testemunha 1</b>Nome e CPF: ______________________</div><div><div class="l"></div><b>Testemunha 2</b>Nome e CPF: ______________________</div>` : ''}
+
 </div>
-${adv ? `<div class="recusa"><b>Em caso de recusa em assinar:</b> as testemunhas acima declaram que o conteúdo deste documento foi lido e apresentado ao(à) colaborador(a), que se recusou a assinar, em ____/____/______.</div>` : ''}
+
 <div class="rod">Ello Solar · Gestão do Time · Registro gerado pela plataforma</div>
 <script>setTimeout(function(){ print(); }, 400);<\/script>
 </body></html>`;
