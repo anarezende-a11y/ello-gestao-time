@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h15</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h20</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -15669,7 +15669,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function eu(){ var u=U(); if(!u) return null; if(u.role==='admin') return 'Ana'; var l=norm(u.nome||String(u.email||'').split('@')[0]); return DONOS.filter(function(d){ return d!=='Time'&&d!=='Ana'&&l.indexOf(norm(d))===0; }).sort(function(a,b){ return norm(b).length-norm(a).length; })[0]||null; }
 function ref(d){ return window.fb.doc(window.fb.db,'shared_data','agenda_'+norm(d)); }
 function salvar(d){ var i=document.getElementById('saveInd_agenda'); if(i){ i.textContent='Salvando...'; i.classList.add('show'); } window.fb.setDoc(ref(d),{ev:JSON.parse(JSON.stringify(ev[d]||[])),ts:Date.now()}).then(function(){ if(i) i.textContent='✓ Salvo'; }).catch(function(e){ console.error('AGENDA',e); if(i) i.textContent='⚠ Erro ao salvar'; }); }
-function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') autoOO15(); if(d==='Time') autoReview(); limparRemovidos(d); if(d==='Ana') padronizarOO(); render(); },function(){}); }); }
+function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') { autoOO15(); inverterOO1812(); } if(d==='Time') autoReview(); limparRemovidos(d); if(d==='Ana') padronizarOO(); render(); },function(){}); }); }
 function fixoTodos(e){ var q=new Date(e.quando), hm=q.getHours()*60+q.getMinutes(), sx=e.rep&&e.rep.dias?e.rep.dias.indexOf(5)>=0:q.getDay()===5;
   return (sx&&hm===990)||(hm===930&&/solar\s*z/i.test(e.titulo||'')); }
 function todosNoFixo(d){ if(!adm()||d==='Time') return; var pes=DONOS.filter(function(x){ return x!=='Time'; }), mud=false;
@@ -15772,7 +15772,27 @@ function baseTurma(base,turma){ if(turma!=='B') return base; var d=new Date(base
 function eventoOO(p,base,wd,hm,cada){ var d=new Date(datasOO(base,wd,hm,cada,1)[0]); return {id:'oo_'+norm(p)+'_'+Date.now()+Math.random().toString(36).slice(2,5),oo:p,titulo:'One-on-One com '+p,quando:d.getTime(),tipo:'👥',alerta:true,com:[p],rep:{dias:[wd],ate:'',cada:cada},por:'Ana',ts:Date.now()}; }
 function proximoOO(p, apos){ var agora=apos||Date.now(), melhor=null; (ev['Ana']||[]).forEach(function(e){ if(e.oo!==p) return; ocorrencias(e,agora-3600000,agora+70*86400000).forEach(function(t){ var oc=isoDia(t); if(e.feitos&&e.feitos[oc]) return; if(melhor===null||t<melhor) melhor=t; }); }); return melhor; }
 var flagsAg=null, autoFeito=false;
-function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); autoReview(); },function(){}); }
+function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); inverterOO1812(); autoReview(); },function(){}); }
+/* 18/12/2026: inverte as turmas dos One-on-Ones a partir de hoje (quem era de 18/12 vai para 25/12 e vice-versa). Roda uma vez. */
+var invFeito=false;
+function inverterOO1812(){
+  if(invFeito||!adm()||!flagsAg||flagsAg.ooInv1812||!Object.prototype.hasOwnProperty.call(ev,'Ana')) return;
+  invFeito=true;
+  var corte=new Date('2026-12-18T00:00:00').getTime(), DIA=86400000, novos=[], n=0;
+  (ev['Ana']||[]).forEach(function(e){
+    if(!e.oo||!e.rep||e.rep.cada!==2) return;
+    if(e.rep.ate&&e.rep.ate<'2026-12-18') return;
+    var prox=ocorrencias(e,corte,corte+14*DIA-1)[0]; if(!prox) return;
+    var nova=(prox<corte+7*DIA)?prox+7*DIA:prox-7*DIA;
+    var c=JSON.parse(JSON.stringify(e)); c.id='oo_'+norm(e.oo)+'_'+Date.now()+Math.random().toString(36).slice(2,5); c.quando=nova; c.rep.ate=''; delete c.feitos; c.exc=[]; c.ts=Date.now();
+    if(e.quando>=corte){ Object.assign(e,c); n++; return; }
+    e.rep.ate='2026-12-17'; novos.push(c); n++;
+  });
+  ev['Ana']=(ev['Ana']||[]).concat(novos);
+  if(n) salvar('Ana');
+  window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{ooInv1812:Date.now()},{merge:true});
+  render();
+}
 function autoOO15(){
   if(autoFeito||!adm()||!flagsAg||flagsAg.oo15||!Object.prototype.hasOwnProperty.call(ev,'Ana')) return;
   if(!(window.EQUIPE&&window.EQUIPE.carregado)) { setTimeout(autoOO15,800); return; }
