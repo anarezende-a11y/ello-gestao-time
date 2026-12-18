@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h05</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h10</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -9090,19 +9090,11 @@ function textoModelo(k){
   if (tipo === 'advertencia' && /^escrita/.test(niv)) {
     const ult = niv === 'escrita3';
     const cons = ult
-      ? 'Esta é a 3ª e última advertência escrita. Qualquer nova ocorrência, de qualquer natureza, resultará no desligamento.'
-      : 'Fica registrado que a reincidência levará à próxima etapa da medida disciplinar, podendo chegar ao desligamento.';
+      ? 'Esta é a 3ª e última advertência escrita. Qualquer nova ocorrência, de qualquer natureza, resultará no DESLIGAMENTO.'
+      : 'Caso essa situação persista, será aplicada a próxima etapa da MEDIDA DISCIPLINAR, podendo chegar ao desligamento, conforme a nossa política de gestão de desempenho.';
     const E = {
-      atraso: `No dia ${dt}, você entrou na daily às [hh:mm], com [X] minutos de atraso, sem aviso prévio e sem justificativa.
-
-Esta conduta já foi tratada anteriormente com você e se repetiu. O horário da daily (08:30) é uma obrigação do cargo, não uma escolha, e o atraso prejudica o alinhamento e o trabalho de todo o time.
-
-A partir desta data, não será tolerado nenhum novo atraso. Qualquer imprevisto deve ser comunicado à gestora antes das 08:30. ${cons}`,
-      falta: `No dia ${dt}, você faltou à daily das 08:30 sem justificativa e sem aviso prévio.
-
-Esta conduta já foi tratada anteriormente com você e se repetiu. A presença na daily é obrigatória e faz parte das suas responsabilidades. A ausência sem aviso demonstra descumprimento dos combinados e compromete o trabalho de todo o time.
-
-A partir desta data, não será tolerada nenhuma nova ausência sem aviso. Qualquer imprevisto deve ser comunicado à gestora antes das 08:30. ${cons}`,
+      atraso: `No dia ${dt}, você entrou na daily às [hh:mm], com [X] minutos de atraso, sem aviso prévio e sem justificativa.\n\nRegistro formalmente uma pendência no cumprimento das suas responsabilidades. Você já foi orientado(a) sobre a importância do comprometimento com a daily e, mesmo assim, faltou com esse compromisso, com atrasos e faltas nas rotinas do time.\n\nA falta de comprometimento com o horário impacta diretamente a cultura do setor e os processos internos.\n\nEsta é uma ADVERTÊNCIA FORMAL. ${cons}\n\nÉ essencial que todas as responsabilidades sejam cumpridas no horário e dentro dos prazos. Se houver qualquer dificuldade, informe a gestora imediatamente para encontrarmos uma solução.\n\nEspero que situações como essa não se repitam. A partir de agora, seu desempenho será MONITORADO DE FORMA MAIS RIGOROSA.`,
+      falta: `No dia ${dt}, você faltou à daily das 08:30 sem justificativa e sem aviso prévio.\n\nRegistro formalmente uma pendência no cumprimento das suas responsabilidades. Você já foi orientado(a) sobre a importância do comprometimento com a daily e, mesmo assim, faltou com esse compromisso, com atrasos e faltas nas rotinas do time.\n\nA falta de comprometimento com o horário impacta diretamente a cultura do setor e os processos internos.\n\nEsta é uma ADVERTÊNCIA FORMAL. ${cons}\n\nÉ essencial que todas as responsabilidades sejam cumpridas no horário e dentro dos prazos. Se houver qualquer dificuldade, informe a gestora imediatamente para encontrarmos uma solução.\n\nEspero que situações como essa não se repitam. A partir de agora, seu desempenho será MONITORADO DE FORMA MAIS RIGOROSA.`,
       meta: `No dia ${dt}, a sua meta e o relatório do dia não foram atualizados até as 21h, descumprindo o termo de compromisso que você leu e aceitou.
 
 Esta conduta já foi tratada anteriormente com você e se repetiu. Conforme o termo, o dia não atualizado é descontado da meta.
