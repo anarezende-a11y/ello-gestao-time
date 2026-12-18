@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h00</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 18/12 · 09h05</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -8955,7 +8955,7 @@ function salvarFeedback() {
   if (!d.lista) d.lista = [];
   if (modalId) {
     const item = d.lista.find(x => x.id === modalId);
-    if (item) { item.liderado = liderado; item.data = data; item.tipo = tipo; item.texto = texto; if (nivel) item.nivel = nivel; else delete item.nivel; }
+    if (item) { item.liderado = liderado; item.data = data; item.tipo = tipo; item.texto = texto; if (nivel) item.nivel = nivel; else delete item.nivel; if (tipo === 'advertencia') delete item.origem; /* advertência não pode ser apagada pela limpeza automática da daily */ }
     salvoItem = item;
   } else {
     const novo = { id: 'f_' + Date.now(), liderado, data, tipo, texto, resposta:'', criadoEm: Date.now() };
@@ -9071,15 +9071,15 @@ function enviarMensagemLiderado() {
   render();
 }
 
-document.getElementById('feed_tipo').addEventListener('change', () => atualizarCampoNivel(true));
+document.getElementById('feed_tipo').addEventListener('change', () => { atualizarCampoNivel(true); ajustarTextoModelo(); });
 document.getElementById('feed_liderado').addEventListener('change', () => atualizarCampoNivel(true));
-document.getElementById('feed_nivel').addEventListener('change', () => atualizarCampoNivel(false));
+document.getElementById('feed_nivel').addEventListener('change', () => { atualizarCampoNivel(false); ajustarTextoModelo(); });
 window.FEED.render = render;
 window.FEED.carregar = carregar;
 window.FEED.lista = () => (getData().lista || []);
 /* Modelos prontos de texto (a data vem do campo Data; troque o que estiver entre colchetes) */
-window.FEED.modelo = function(k){
-  const el = document.getElementById('feed_texto'), d = document.getElementById('feed_data').value, dt = d ? d.split('-').reverse().slice(0,2).join('/') : '[dd/mm]';
+function textoModelo(k){
+  const d = document.getElementById('feed_data').value, dt = d ? d.split('-').reverse().slice(0,2).join('/') : '[dd/mm]';
   const M = {
     atraso: `No dia ${dt}, você entrou na daily às [hh:mm], com [X] minutos de atraso em relação ao início, às 08:30, sem aviso prévio.\n\nA daily é o momento em que o time alinha as prioridades do dia, os combinados e o apoio entre todos. Quando alguém chega atrasado, perde esse alinhamento e atrapalha o andamento do time inteiro.\n\nA partir de agora, o combinado é estar na daily às 08:30 em ponto. Se acontecer qualquer imprevisto, avise a gestora antes do horário.`,
     falta: `No dia ${dt}, você não participou da daily das 08:30 e não houve justificativa ou aviso prévio.\n\nA daily é o momento em que o time alinha as prioridades do dia, os combinados e o apoio entre todos. A ausência sem aviso compromete a organização do time.\n\nA partir de agora, a presença na daily é obrigatória. Se houver qualquer imprevisto, avise a gestora antes do horário.`,
@@ -9111,9 +9111,32 @@ A partir desta data, a atualização diária até as 21h é obrigatória, sem ex
     };
     M.atraso = E.atraso; M.falta = E.falta; M.meta = E.meta;
   }
+  return M[k] || '';
+}
+window.FEED.modelo = function(k){
+  const el = document.getElementById('feed_texto');
   if (el.value.trim() && !confirm('Substituir o texto que já está escrito pelo modelo?')) return;
-  el.value = M[k] || ''; el.focus();
+  el.value = textoModelo(k); el.focus();
 };
+/* Ao trocar tipo/nível, se o texto é de um modelo (ou o automático da daily), troca sozinho para a versão certa (leve ou dura) */
+function detectarModelo(t){
+  t = String(t || '');
+  if (/Ausência na daily|não participou da daily|faltou à daily/.test(t)) return 'falta';
+  if (/entrou na daily às/.test(t)) return 'atraso';
+  if (/meta e o relatório do dia não foram atualizados/.test(t)) return 'meta';
+  return '';
+}
+function ajustarTextoModelo(){
+  const el = document.getElementById('feed_texto'), k = detectarModelo(el.value);
+  if (!k) return;
+  let novo = textoModelo(k);
+  if (k === 'atraso') {
+    const h = el.value.match(/daily às (\d{1,2}[:h]\d{2})/), m = el.value.match(/com (\d+) minutos/);
+    if (h) novo = novo.replace('[hh:mm]', h[1]);
+    if (m) novo = novo.replace('[X]', m[1]);
+  }
+  if (novo !== el.value) el.value = novo;
+}
 window.FEED.filtrarPessoa = filtrarPessoa;
 window.FEED.novoFeedback = novoFeedback;
 window.FEED.registrarAdvertencia = registrarAdvertencia;
