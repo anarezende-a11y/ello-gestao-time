@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h05</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h10</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -8787,6 +8787,15 @@ function carregar() {
   window.fb.onSnapshot(window.fb.doc(window.fb.db, 'shared_data', 'feedbacks'), (snap) => {
     cachedData = snap.exists() ? snap.data() : defaultData();
     if (!cachedData.lista) cachedData.lista = [];
+    /* 22/12/2026: parabéns ao Felipe Spezza pela promoção a Consultor Pós-Venda N1. Roda uma vez. */
+    try {
+      const u = window.APPAUTH && window.APPAUTH.usuarioAtual;
+      if (u && u.role === 'admin' && !cachedData.lista.some(f => f.id === 'f_promo_spezza_2212')) {
+        cachedData.lista.push({ id:'f_promo_spezza_2212', liderado:'Felipe Spezza', data:'2026-12-22', tipo:'positivo', resposta:'', criadoEm: Date.now(),
+          texto:'Parabéns, Felipe! 🎉\n\nVocê concluiu 100% do seu plano de integração e agora é oficialmente Consultor Pós-Venda N1 da Ello Solar.\n\nAcompanhei de perto a sua dedicação nesses meses, e essa conquista é toda sua. Agora é seguir evoluindo, porque o próximo nível já está no horizonte. Conte comigo no que precisar.\n\nOrgulho de ter você no time! ☀️🚀' });
+        salvar();
+      }
+    } catch(e) {}
     render();
   }, err => console.error('FEED snapshot error', err));
 }
@@ -9706,6 +9715,12 @@ function carregarPlanos() {
   window.fb.onSnapshot(window.fb.doc(window.fb.db, 'shared_data', 'integracoes'), (snap) => {
     cachedPlanos = snap.exists() ? snap.data() : defaultPlanoData();
     if (!cachedPlanos.lista) cachedPlanos.lista = [];
+    /* 22/12/2026: Felipe Spezza concluiu a integração e virou Consultor Pós-Venda N1. Roda uma vez. */
+    try {
+      const u = window.APPAUTH && window.APPAUTH.usuarioAtual;
+      const pz = cachedPlanos.lista.find(p => p && p.colaborador === 'Felipe Spezza' && !p.promovidoEm);
+      if (u && u.role === 'admin' && pz) { pz.cargoAnterior = pz.cargoNome || 'Triagem N1'; pz.cargoNome = 'Consultor Pós-Venda N1'; pz.promovidoEm = '2026-12-22'; salvarPlanos(); }
+    } catch(e) {}
     render();
   }, err => console.error('CARGOS planos snapshot error', err));
 }
@@ -9927,6 +9942,7 @@ function renderCardPlano(p, isAdminView) {
     <div class="tr-card-cat">${escapeHTML(p.cargoNome || 'Cargo')}</div>
     <div class="tr-card-title">${escapeHTML(p.colaborador)}</div>
     <div class="tr-card-desc" style="-webkit-line-clamp:1;">Início: ${p.dataInicio ? p.dataInicio.split('-').reverse().join('/') : '-'}</div>
+    ${p.promovidoEm ? `<div class="tr-card-desc" style="-webkit-line-clamp:2;color:#3ee39a;font-weight:700">🎉 Integração concluída · promovido em ${p.promovidoEm.split('-').reverse().join('/')}${p.cargoAnterior ? ' (antes: ' + escapeHTML(p.cargoAnterior) + ')' : ''}</div>` : ''}
     <div class="tr-card-progress"><div class="tr-progress-bar"><div class="tr-progress-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div>
   </button>`;
 }
