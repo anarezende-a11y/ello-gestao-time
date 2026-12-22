@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h20</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h30</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2435,6 +2435,22 @@ window.IND = (function(){
 .rv-sec{border:1px solid var(--border);border-radius:16px;background:var(--card,rgba(255,255,255,.05));padding:16px;margin-bottom:14px;color:var(--text)}
 .rv-resumo{border-color:rgba(253,116,0,.45);background:linear-gradient(180deg,rgba(253,116,0,.10),rgba(255,255,255,.03))}
 .rv-res-tit{font-weight:800;font-size:14px;margin-bottom:8px}
+.rv-reg-chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.rv-reg-chips button{border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);border-radius:999px;padding:7px 13px;font-weight:700;font-size:12px;cursor:pointer}
+.rv-reg-chips button.on{background:var(--laranja,#FD7400);border-color:var(--laranja,#FD7400);color:#fff}
+.rv-reg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rv-reg-card{text-align:left;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.18);color:var(--text);cursor:pointer;font:inherit}
+.rv-reg-card:hover{border-color:var(--laranja,#FD7400)}
+.rv-reg-card .d{font-size:11.5px;color:var(--laranja,#FD7400);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.rv-reg-card .t{font-weight:800;font-size:14px;margin:3px 0 4px}.rv-reg-card .s{font-size:12.5px;color:var(--muted);line-height:1.4;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rv-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+.rv-box{width:min(980px,100%);background:var(--bg2,#0d2328);border:1px solid var(--border);border-radius:18px;padding:18px;color:var(--text)}
+.rv-box h3{margin:0 0 2px}.rv-box .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.rv-box label{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 4px}
+.rv-box input,.rv-box textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--border);font:inherit;font-size:13px}
+.rv-pess{margin-top:12px}.rv-pess h4{margin:0 0 6px;font-size:13.5px}
+.rv-pess-it{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(0,0,0,.15);font-size:13px;line-height:1.45;white-space:pre-line}
+.rv-pess-it b{display:block;margin-bottom:3px}
 .rv-res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .rv-res-b{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.15)}
 .rv-res-b h4{margin:0 0 6px;font-size:13.5px}.rv-res-b ul{margin:0;padding-left:18px}.rv-res-b li{font-size:13px;line-height:1.45;margin-bottom:3px}
@@ -2469,7 +2485,7 @@ window.IND = (function(){
   </div>
   <div class="wrap rv-wrap">
     <div class="rv-top"><select id="rv_mes" onchange="window.REV.mes(this.value)"></select><span class="rv-prox" id="rv_prox"></span></div>
-    <div class="rv-sec rv-resumo" id="rv_resumo_sec" style="display:none"><h3>🧾 Resumo da reunião</h3><div class="sub">O que realmente importa do que foi falado: regras, ajustes e próximos passos.</div><div id="rv_resumo"></div></div>
+    <div class="rv-sec rv-resumo" id="rv_resumo_sec"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>🧾 Registros das reuniões</h3><div class="sub">Clique num registro para abrir. Veja o do time todo ou o de cada pessoa.</div></div><button class="btn btn-amber rv-adm" onclick="window.REV.editarRegistro()">+ Novo registro</button></div><div class="rv-reg-chips" id="rv_reg_chips"></div><div id="rv_reg_list"></div></div>
     <div class="rv-sec"><h3>📥 Traga a sua dificuldade</h3><div class="sub">Antes da reunião, cada um registra o que está travando na rotina. Na reunião, a gente discute e decide o que muda.</div>
       <div class="rv-form">
         <select id="rv_area"><option>CS</option><option>Gestores de usinas</option><option>Comercial</option><option>Triagem</option><option>Documentação</option><option>Sistemas (360, SolarZ, Gronner, plataforma)</option><option>Clientes</option><option>Outro setor</option></select>
@@ -2573,21 +2589,87 @@ window.REV = (function(){
       else { if (!at) { at = { t: '', it: [] }; blocos.push(at); } at.it.push(l.replace(/^[-•]\s*/, '')); } });
     return (r.titulo ? '<div class="rv-res-tit">' + esc(r.titulo) + '</div>' : '') + '<div class="rv-res-grid">' + blocos.map(function(b){ return '<div class="rv-res-b">' + (b.t ? '<h4>' + esc(b.t) + '</h4>' : '') + '<ul>' + b.it.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
   }
-  var editandoResumo = false;
-  function renderResumo(){
-    var sec = document.getElementById('rv_resumo_sec'), el = document.getElementById('rv_resumo'); if (!sec || !el) return;
-    var r = (dados[mesSel] || {}).resumo;
-    if (!r && !adm()) { sec.style.display = 'none'; return; }
-    sec.style.display = '';
-    if (editandoResumo) {
-      el.innerHTML = '<div class="rv-res-ed"><input id="rv_res_tit" placeholder="Título (opcional)" value="' + esc((r||{}).titulo||'') + '" style="width:100%;margin-bottom:6px"><textarea id="rv_res_txt" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">' + esc((r||{}).texto||'') + '</textarea><div class="rv-res-bt"><button class="btn btn-ghost" onclick="window.REV.editarResumo(false)">Cancelar</button><button class="btn btn-amber" onclick="window.REV.salvarResumo()">💾 Salvar resumo</button></div></div>';
-      return;
-    }
-    el.innerHTML = (r ? resumoHTML(r) : '<div class="rv-vazio">Nenhum resumo neste mês.</div>') + (adm() ? '<div class="rv-res-bt"><button class="btn btn-ghost" onclick="window.REV.editarResumo(true)">✏️ ' + (r ? 'Editar resumo' : 'Escrever resumo') + '</button></div>' : '');
+  /* Registros das reuniões: cada registro tem o resumo do time e o que foi falado por pessoa */
+  var regPessoa = '__time';
+  var PESSOAS_1812 = {
+    'Felipe': 'Funil comercial da 360 muito mecânico e com muitas travas; histórico do cliente curto. Hoje não está usando o funil.\nSugeriu criar playbooks de atendimento padronizados: fica responsável por eles.',
+    'Kuka': 'Carteira de usinas confundia atraso de relatório com atraso de seguro (já corrigido: visão por mês = relatório, visão comercial = seguro).\nFalta uma busca geral (tipo Ctrl+F) para achar cliente.\nVendas que não aparecem na carteira, só no financeiro (Gustavo vai verificar).',
+    'Sharon': 'Ao subir venda de monitoramento no card, o sistema travou e pediu telefone sem ter campo (Gustavo anotou como bug).\nPonto positivo: as melhorias na aba de projeto estão facilitando bastante.',
+    'Amanda': 'As atividades no card são essenciais para rastreabilidade: registrar prints, conversas e protocolos, que servem de prova em reclamações.\nPediu a opção de anexar imagem nas atividades (encaminhado ao Gustavo).'
+  };
+  function todosRegistros(){
+    var out = [];
+    Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).forEach(function(m){
+      var r = (dados[m]||{}).registros || {};
+      Object.keys(r).forEach(function(id){ if (!r[id]._apagado) out.push(Object.assign({ id:id, mes:m }, r[id])); });
+    });
+    return out.sort(function(a,b){ return (b.data||'').localeCompare(a.data||''); });
   }
-  function editarResumo(on){ editandoResumo = !!on; renderResumo(); }
-  function salvarResumo(){ var o = {}; o[mesSel] = { resumo: { titulo: document.getElementById('rv_res_tit').value.trim(), texto: document.getElementById('rv_res_txt').value } }; dados[mesSel] = Object.assign({}, dados[mesSel], o[mesSel]); editandoResumo = false; gravar(o).then(render); }
-  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); semearResumo(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
+  function migrarResumo(){
+    if (!adm() || (dados.seeds && dados.seeds.registros_1812)) return;
+    var r = (dados['2026-12']||{}).resumo; if (!r) return;
+    var o = { seeds: { registros_1812: Date.now() } }; o['2026-12'] = { registros: { reg_1812: { data:'2026-12-18', titulo: r.titulo || 'Reunião de alinhamento · Pós-venda e CS', texto: r.texto || '', pessoas: PESSOAS_1812, ts: Date.now() } } };
+    dados.seeds = Object.assign({}, dados.seeds, o.seeds); dados['2026-12'] = Object.assign({}, dados['2026-12'], { registros: o['2026-12'].registros });
+    gravar(o);
+  }
+  function dataBR(d){ return d ? d.split('-').reverse().join('/') : ''; }
+  function decsDe(p){ var out = []; Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).forEach(function(m){ out = out.concat(lst(m, 'decisoes').filter(function(d){ return d.resp === p && !d.feita; })); }); return out; }
+  function renderResumo(){
+    var ch = document.getElementById('rv_reg_chips'), el = document.getElementById('rv_reg_list'); if (!ch || !el) return;
+    var regs = todosRegistros(), quem = {};
+    regs.forEach(function(r){ Object.keys(r.pessoas||{}).forEach(function(p){ if ((r.pessoas[p]||'').trim()) quem[p] = 1; }); });
+    var pes = PES.filter(function(p){ return quem[p]; }).concat(Object.keys(quem).filter(function(p){ return PES.indexOf(p) < 0; }));
+    if (regPessoa !== '__time' && pes.indexOf(regPessoa) < 0) regPessoa = '__time';
+    ch.innerHTML = '<button class="'+(regPessoa==='__time'?'on':'')+'" onclick="window.REV.filtroReg(\'__time\')">👥 Time todo</button>' + pes.map(function(p){ return '<button class="'+(regPessoa===p?'on':'')+'" onclick="window.REV.filtroReg(\''+esc(p).replace(/'/g,"\\'")+'\')">'+esc(p)+'</button>'; }).join('');
+    var lista = regPessoa === '__time' ? regs : regs.filter(function(r){ return ((r.pessoas||{})[regPessoa]||'').trim(); });
+    if (!lista.length) { el.innerHTML = '<div class="rv-vazio">Nenhum registro ainda.</div>'; return; }
+    el.innerHTML = '<div class="rv-reg-list">' + lista.map(function(r){
+      var s = regPessoa === '__time' ? String(r.texto||'').split('\n').filter(function(l){ return /^##/.test(l.trim()); }).map(function(l){ return l.replace(/^##\s*/,''); }).join(' · ') : r.pessoas[regPessoa];
+      return '<button class="rv-reg-card" onclick="window.REV.abrirRegistro(\''+r.mes+'\',\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+(regPessoa!=='__time'?' · '+esc(regPessoa):'')+'</div><div class="t">'+esc(r.titulo||'Reunião')+'</div><div class="s">'+esc(s||'')+'</div></button>';
+    }).join('') + '</div>';
+  }
+  function filtroReg(p){ regPessoa = p; renderResumo(); }
+  function fecharOv(){ var o = document.getElementById('rv_ov'); if (o) o.remove(); }
+  function abrirOv(html){ fecharOv(); var o = document.createElement('div'); o.className = 'rv-ov'; o.id = 'rv_ov'; o.onclick = function(e){ if (e.target === o) fecharOv(); }; o.innerHTML = '<div class="rv-box">'+html+'</div>'; document.body.appendChild(o); }
+  function abrirRegistro(m, id){
+    var r = (((dados[m]||{}).registros)||{})[id]; if (!r) return;
+    var pess = r.pessoas || {}, so = regPessoa !== '__time' ? regPessoa : null;
+    var corpo = '';
+    if (so) {
+      var ds = decsDe(so);
+      corpo = '<div class="rv-pess"><h4>🗣️ O que '+esc(so)+' trouxe</h4><div class="rv-pess-it">'+esc(pess[so]||'')+'</div></div>' +
+        (ds.length ? '<div class="rv-pess"><h4>✅ Combinados em aberto de '+esc(so)+'</h4>'+ds.map(function(d){ return '<div class="rv-pess-it">'+esc(d.texto)+(d.prazo?' · até '+dataBR(d.prazo):'')+'</div>'; }).join('')+'</div>' : '') +
+        '<div class="rv-res-bt"><button class="btn btn-ghost" onclick="window.REV.filtroReg(\'__time\');window.REV.abrirRegistro(\''+m+'\',\''+id+'\')">👥 Ver o registro do time todo</button></div>';
+    } else {
+      var ps = Object.keys(pess).filter(function(p){ return (pess[p]||'').trim(); });
+      corpo = resumoHTML({ texto: r.texto }) + (ps.length ? '<div class="rv-pess"><h4>🗣️ Por pessoa</h4>'+ps.map(function(p){ return '<div class="rv-pess-it"><b>'+esc(p)+'</b>'+esc(pess[p])+'</div>'; }).join('')+'</div>' : '');
+    }
+    abrirOv('<div class="top"><div><div class="rv-res-tit" style="margin:0;color:var(--laranja,#FD7400)">📅 '+dataBR(r.data)+(so?' · '+esc(so):' · Time todo')+'</div><h3>'+esc(r.titulo||'Reunião')+'</h3></div><div style="display:flex;gap:6px">'+(adm()?'<button class="btn btn-ghost" onclick="window.REV.editarRegistro(\''+m+'\',\''+id+'\')">✏️ Editar</button>':'')+'<button class="btn btn-ghost" onclick="window.REV.fecharOv()">✕</button></div></div>' + corpo);
+  }
+  function editarRegistro(m, id){
+    if (!adm()) return;
+    var r = m && id ? ((((dados[m]||{}).registros)||{})[id] || {}) : { data: new Date().toISOString().slice(0,10), pessoas: {} };
+    var pess = r.pessoas || {}, nomes = PES.slice(); Object.keys(pess).forEach(function(p){ if (nomes.indexOf(p) < 0) nomes.push(p); });
+    abrirOv('<div class="top"><h3>'+(id?'✏️ Editar registro':'+ Novo registro')+'</h3><button class="btn btn-ghost" onclick="window.REV.fecharOv()">✕</button></div>' +
+      '<label>Data da reunião</label><input type="date" id="rg_data" value="'+esc(r.data||'')+'">' +
+      '<label>Título</label><input id="rg_tit" value="'+esc(r.titulo||'')+'" placeholder="Ex.: Reunião de alinhamento · Pós-venda e CS">' +
+      '<label>Resumo do time</label><textarea id="rg_txt" rows="10" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">'+esc(r.texto||'')+'</textarea>' +
+      '<label>O que cada pessoa trouxe (deixe em branco quem não falou)</label>' + nomes.map(function(p){ return '<div style="margin-bottom:6px"><div style="font-size:12.5px;font-weight:700;margin:6px 0 3px">'+esc(p)+'</div><textarea class="rg_p" data-p="'+esc(p)+'" rows="2">'+esc(pess[p]||'')+'</textarea></div>'; }).join('') +
+      '<div class="rv-res-bt">'+(id?'<button class="btn btn-ghost" style="margin-right:auto" onclick="window.REV.apagarRegistro(\''+m+'\',\''+id+'\')">🗑 Apagar</button>':'')+'<button class="btn btn-ghost" onclick="window.REV.fecharOv()">Cancelar</button><button class="btn btn-amber" onclick="window.REV.salvarRegistro(\''+(m||'')+'\',\''+(id||'')+'\')">💾 Salvar</button></div>');
+  }
+  function salvarRegistro(m, id){
+    var data = document.getElementById('rg_data').value || new Date().toISOString().slice(0,10), mes = data.slice(0,7);
+    var pessoas = {}; document.querySelectorAll('#rv_ov .rg_p').forEach(function(t){ var v = t.value.trim(); if (v) pessoas[t.getAttribute('data-p')] = v; });
+    var reg = { data: data, titulo: document.getElementById('rg_tit').value.trim(), texto: document.getElementById('rg_txt').value, pessoas: pessoas, ts: Date.now() };
+    /* sempre grava um registro novo e apaga o antigo: assim nada do texto anterior fica "grudado" pelo merge */
+    var o = {}, nid = 'reg_' + Date.now();
+    if (id && m) { o[m] = { registros: {} }; o[m].registros[id] = { _apagado: true }; dados[m] = dados[m] || {}; dados[m].registros = dados[m].registros || {}; dados[m].registros[id] = { _apagado: true }; }
+    o[mes] = o[mes] || { registros: {} }; o[mes].registros[nid] = reg;
+    dados[mes] = dados[mes] || {}; dados[mes].registros = dados[mes].registros || {}; dados[mes].registros[nid] = reg;
+    gravar(o).then(render); fecharOv(); render();
+  }
+  function apagarRegistro(m, id){ if (!confirm('Apagar este registro?')) return; var o = {}; o[m] = { registros: {} }; o[m].registros[id] = { _apagado: true }; ((dados[m]||{}).registros||{})[id] = { _apagado: true }; gravar(o).then(render); fecharOv(); render(); }
+  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); semearResumo(); migrarResumo(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
   function gravar(obj){ var i = document.getElementById('saveInd_rv'); if (i){ i.textContent = 'Salvando...'; i.classList.add('show'); } return window.fb.setDoc(ref(), obj, {merge:true}).then(function(){ if (i) i.textContent = '✓ Salvo'; }).catch(function(e){ alert('Não consegui salvar: ' + (e.message||e)); }); }
   function setM(campo, id, val){ var o = {}; o[mesSel] = {}; o[mesSel][campo] = {}; o[mesSel][campo][id] = val; var d = dados[mesSel] = dados[mesSel] || {}; d[campo] = d[campo] || {}; d[campo][id] = Object.assign({}, d[campo][id]||{}, val); return gravar(o); }
   function lst(m, campo){ var c = (dados[m]||{})[campo] || {}; return Object.keys(c).map(function(id){ return Object.assign({id:id, mes:m}, c[id]); }).filter(function(x){ return !x._apagado; }); }
@@ -2656,7 +2738,7 @@ window.REV = (function(){
     var w = window.open('', '_blank'); if (!w){ alert('Libere pop-ups para gerar o PDF.'); return; } w.document.write(h); w.document.close();
   }
   window.addEventListener('userAuthed', function(){ ouvir(); });
-  return { render:render, editarResumo:editarResumo, salvarResumo:salvarResumo, mes:mes, addItem:addItem, discutir:discutir, apagarItem:apagarItem, pauta:pauta, addDec:addDec, feita:feita, apagarDec:apagarDec, copiarGus:copiarGus, imprimir:imprimir };
+  return { render:render, filtroReg:filtroReg, abrirRegistro:abrirRegistro, editarRegistro:editarRegistro, salvarRegistro:salvarRegistro, apagarRegistro:apagarRegistro, fecharOv:fecharOv, mes:mes, addItem:addItem, discutir:discutir, apagarItem:apagarItem, pauta:pauta, addDec:addDec, feita:feita, apagarDec:apagarDec, copiarGus:copiarGus, imprimir:imprimir };
 })();
 </script>
 
