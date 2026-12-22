@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h15</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h20</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2599,7 +2599,7 @@ window.REV = (function(){
     sm.innerHTML = meses.map(function(m){ return '<option value="'+m+'"'+(m===mesSel?' selected':'')+'>'+nomeMes(m)+'</option>'; }).join('');
     document.querySelectorAll('#view_review .rv-adm').forEach(function(e){ e.style.display = adm() ? '' : 'none'; });
     try { renderResumo(); } catch(e) {}
-    var pr = document.getElementById('rv_prox'); pr.innerHTML = '📅 Toda <b>1ª terça do mês às 14h</b> · cada um registra a sua dificuldade antes da reunião';
+    var pr = document.getElementById('rv_prox'); pr.innerHTML = '📅 Toda <b>1ª segunda do mês às 14h</b> · cada um registra a sua dificuldade antes da reunião';
     // dificuldades
     var its = lst(mesSel, 'itens'), grupos = {};
     its.sort(function(a,b){ return (a.ts||0) - (b.ts||0); }).forEach(function(x){ (grupos[x.area] = grupos[x.area] || []).push(x); });
@@ -15812,7 +15812,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function eu(){ var u=U(); if(!u) return null; if(u.role==='admin') return 'Ana'; var l=norm(u.nome||String(u.email||'').split('@')[0]); return DONOS.filter(function(d){ return d!=='Time'&&d!=='Ana'&&l.indexOf(norm(d))===0; }).sort(function(a,b){ return norm(b).length-norm(a).length; })[0]||null; }
 function ref(d){ return window.fb.doc(window.fb.db,'shared_data','agenda_'+norm(d)); }
 function salvar(d){ var i=document.getElementById('saveInd_agenda'); if(i){ i.textContent='Salvando...'; i.classList.add('show'); } window.fb.setDoc(ref(d),{ev:JSON.parse(JSON.stringify(ev[d]||[])),ts:Date.now()}).then(function(){ if(i) i.textContent='✓ Salvo'; }).catch(function(e){ console.error('AGENDA',e); if(i) i.textContent='⚠ Erro ao salvar'; }); }
-function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') { autoOO15(); inverterOO1812(); pularFeriadosOO(); } if(d==='Time') autoReview(); limparRemovidos(d); if(d==='Ana') padronizarOO(); render(); },function(){}); }); }
+function ouvir(){ if(ouvindo||!window.fb||!U()) return; ouvindo=true; DONOS.forEach(function(d){ if(ouvidos[d]) return; ouvidos[d]=1; window.fb.onSnapshot(ref(d),function(s){ ev[d]=(s.exists&&s.exists()?(s.data()||{}).ev:[])||[]; todosNoFixo(d); if(d==='Ana') { autoOO15(); inverterOO1812(); pularFeriadosOO(); reviewSegunda(); } if(d==='Time') { autoReview(); reviewSegunda(); } limparRemovidos(d); if(d==='Ana') padronizarOO(); render(); },function(){}); }); }
 function fixoTodos(e){ var q=new Date(e.quando), hm=q.getHours()*60+q.getMinutes(), sx=e.rep&&e.rep.dias?e.rep.dias.indexOf(5)>=0:q.getDay()===5;
   return (sx&&hm===990)||(hm===930&&/solar\s*z/i.test(e.titulo||'')); }
 function todosNoFixo(d){ if(!adm()||d==='Time') return; var pes=DONOS.filter(function(x){ return x!=='Time'; }), mud=false;
@@ -15915,7 +15915,7 @@ function baseTurma(base,turma){ if(turma!=='B') return base; var d=new Date(base
 function eventoOO(p,base,wd,hm,cada){ var d=new Date(datasOO(base,wd,hm,cada,1)[0]); return {id:'oo_'+norm(p)+'_'+Date.now()+Math.random().toString(36).slice(2,5),oo:p,titulo:'One-on-One com '+p,quando:d.getTime(),tipo:'👥',alerta:true,com:[p],rep:{dias:[wd],ate:'',cada:cada},por:'Ana',ts:Date.now()}; }
 function proximoOO(p, apos){ var agora=apos||Date.now(), melhor=null; (ev['Ana']||[]).forEach(function(e){ if(e.oo!==p) return; ocorrencias(e,agora-3600000,agora+70*86400000).forEach(function(t){ var oc=isoDia(t); if(e.feitos&&e.feitos[oc]) return; if(melhor===null||t<melhor) melhor=t; }); }); return melhor; }
 var flagsAg=null, autoFeito=false;
-function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); inverterOO1812(); pularFeriadosOO(); autoReview(); },function(){}); }
+function ouvirFlags(){ if(flagsAg!==null||!window.fb||!U()) return; flagsAg=false; window.fb.onSnapshot(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),function(s){ flagsAg=(s.exists&&s.exists()?s.data():{})||{}; autoOO15(); inverterOO1812(); pularFeriadosOO(); reviewSegunda(); autoReview(); },function(){}); }
 /* 18/12/2026: novas turmas dos One-on-Ones (pedido da Ana). Roda uma vez.
    Turma 1 (começa 18/12): Felipe Spezza, Thiago, Sharon, Kuka · Turma 2 (começa 25/12): Felipe, Amanda, Adriele. A cada 15 dias. */
 var reorgFeito=false;
@@ -15970,11 +15970,22 @@ function limparRemovidos(d){
   if(mud) salvar(d);
 }
 var reviewFeito=false;
+/* 22/12/2026: o Ello 360 Review passa para a 1ª segunda-feira de cada mês, 14h. Roda uma vez. */
+var revSegFeito=false;
+function reviewSegunda(){
+  if(revSegFeito||!adm()||!flagsAg||flagsAg.reviewSeg||!Object.prototype.hasOwnProperty.call(ev,'Time')||!Object.prototype.hasOwnProperty.call(ev,'Ana')) return;
+  revSegFeito=true;
+  ['Time','Ana'].forEach(function(d){ var mud=false; (ev[d]||[]).forEach(function(e){ if(e.rot!=='review') return;
+    var h=new Date(e.quando), q=new Date(); q.setHours(h.getHours()||14,h.getMinutes()||0,0,0); var rp=repDe('p',1);
+    var pri=ocorrencias({quando:q.getTime(),rep:rp},Date.now(),Date.now()+70*86400000)[0]; if(!pri) return;
+    e.rep=rp; e.quando=pri; e.feitos={}; e.exc=[]; mud=true; }); if(mud) salvar(d); });
+  window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{reviewSeg:Date.now()},{merge:true}); render();
+}
 function autoReview(){
   if(reviewFeito||!adm()||!flagsAg||flagsAg.review360||!Object.prototype.hasOwnProperty.call(ev,'Time')) return;
   reviewFeito=true;
   if((ev['Time']||[]).concat(ev['Ana']||[]).some(function(e){ return e.rot==='review'; })){ window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{review360:Date.now()},{merge:true}); return; }
-  var rp=repDe('p',2), q=new Date(); q.setHours(14,0,0,0); var pri=ocorrencias({quando:q.getTime(),rep:rp},Date.now(),Date.now()+70*86400000)[0]; if(!pri) return;
+  var rp=repDe('p',1), q=new Date(); q.setHours(14,0,0,0); var pri=ocorrencias({quando:q.getTime(),rep:rp},Date.now(),Date.now()+70*86400000)[0]; if(!pri) return;
   ev['Time']=(ev['Time']||[]).concat([{id:'rt_review_'+Date.now(),rot:'review',titulo:'Ello 360 Review – processos e dificuldades',quando:pri,tipo:'🤝',alerta:true,com:[],rep:rp,por:'Ana',ts:Date.now()}]);
   salvar('Time'); window.fb.setDoc(window.fb.doc(window.fb.db,'shared_data','agenda_flags'),{review360:Date.now()},{merge:true}); render();
 }
@@ -16013,7 +16024,7 @@ function oneOnes(){
   };
 }
 var ROTINA=[
- {k:'review',t:'🤝',n:'Ello 360 Review – processos e dificuldades',f:'p',wd:2,h:'14:00',dur:60,on:1,dica:'Mensal: processos, gargalos, sistemas, clientes e decisões'},
+ {k:'review',t:'🤝',n:'Ello 360 Review – processos e dificuldades',f:'p',wd:1,h:'14:00',dur:60,on:1,dica:'Mensal: processos, gargalos, sistemas, clientes e decisões'},
  {k:'metas',t:'🤝',n:'Painel de metas da semana',f:'s',wd:1,h:'09:00',dur:30,on:1,dica:'Relatórios, avaliações Google, indicações e seguros'},
  {k:'funil',t:'🤝',n:'Revisão do funil comercial',f:'s',wd:3,h:'10:00',dur:30,on:1,dica:'Cards parados, retornos e negociações'},
  {k:'role',t:'🎓',n:'Role play de vendas',f:'q',wd:4,h:'14:00',dur:30,on:1,dica:'Objeções de seguro, preventiva e expansão'},
