@@ -1807,6 +1807,9 @@ window.APPAUTH = window.APPAUTH || {};
   <button class="drawer-item" id="di_provas" onclick="mostrarTool('provas')">
     <span class="di-icon">📝</span> Provas
   </button>
+  <button class="drawer-item" id="di_alinhamento" onclick="mostrarTool('alinhamento')">
+    <span class="di-icon">🧭</span> Alinhamento Geral
+  </button>
   <button class="drawer-item" id="di_review" onclick="mostrarTool('review')">
     <span class="di-icon">🔁</span> Ello 360 Review
   </button>
@@ -1818,7 +1821,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h40</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h50</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -1860,6 +1863,12 @@ window.APPAUTH = window.APPAUTH || {};
         <div class="hc-title">Escolha de Líder</div>
         <div class="hc-desc">Processo de escolha do líder até dezembro: cronograma, placar ponderado, diário de observação e guia de análise.</div>
         <div class="hc-cta">Abrir ferramenta →</div>
+      </button>
+      <button class="home-card c-checklist" onclick="mostrarTool('alinhamento')">
+        <div class="hc-icon">🧭</div>
+        <div class="hc-title">Alinhamento Geral</div>
+        <div class="hc-desc">Reuniões de esclarecimento e ajustes. Sem cobrança: é o registro do que foi alinhado com o time e com cada pessoa, para todos manterem.</div>
+        <div class="hc-cta">Abrir alinhamentos →</div>
       </button>
       <button class="home-card c-checklist" onclick="mostrarTool('review')">
         <div class="hc-icon">🔁</div>
@@ -2485,7 +2494,7 @@ window.IND = (function(){
   </div>
   <div class="wrap rv-wrap">
     <div class="rv-top"><select id="rv_mes" onchange="window.REV.mes(this.value)"></select><span class="rv-prox" id="rv_prox"></span></div>
-    <div class="rv-sec rv-resumo" id="rv_resumo_sec"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>🧾 Registros das reuniões</h3><div class="sub">Clique num registro para abrir. Veja o do time todo ou o de cada pessoa.</div></div><button class="btn btn-amber rv-adm" onclick="window.REV.editarRegistro()">+ Novo registro</button></div><div class="rv-reg-chips" id="rv_reg_chips"></div><div id="rv_reg_list"></div></div>
+    <div class="rv-sec rv-resumo" id="rv_resumo_sec"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>🧾 Registros das reuniões</h3><div class="sub">Registro de cada Ello 360 Review mensal: dificuldades, travas e andamento. Veja o do time todo ou o de cada pessoa.</div></div><button class="btn btn-amber rv-adm" onclick="window.REV.editarRegistro()">+ Novo registro</button></div><div class="rv-reg-chips" id="rv_reg_chips"></div><div id="rv_reg_list"></div></div>
     <div class="rv-sec"><h3>📥 Traga a sua dificuldade</h3><div class="sub">Antes da reunião, cada um registra o que está travando na rotina. Na reunião, a gente discute e decide o que muda.</div>
       <div class="rv-form">
         <select id="rv_area"><option>CS</option><option>Gestores de usinas</option><option>Comercial</option><option>Triagem</option><option>Documentação</option><option>Sistemas (360, SolarZ, Gronner, plataforma)</option><option>Clientes</option><option>Outro setor</option></select>
@@ -2502,6 +2511,88 @@ window.IND = (function(){
     <div class="rv-sec rv-adm"><h3>💻 Levar para o Gustavo (Ello 360)</h3><div class="sub">Dificuldades de sistema deste mês, prontas para copiar e mandar.</div><div id="rv_gus"></div></div>
   </div>
 </div>
+<div class="tool-view tool-alinhamento" id="view_alinhamento">
+  <div class="tool-subbar">
+    <span class="sb-title">🧭 Alinhamento Geral</span>
+    <span class="save-ind" id="saveInd_al">✓ Salvo</span>
+  </div>
+  <div class="wrap rv-wrap">
+    <div class="rv-sec rv-resumo"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>🧾 Registros</h3><div class="sub">Clique num registro para abrir. Veja o do time todo ou o de cada pessoa.</div></div><button class="btn btn-amber al-adm" onclick="window.ALIN.editar()">+ Novo registro</button></div><div class="rv-reg-chips" id="al_chips"></div><div id="al_list"></div></div>
+  </div>
+</div>
+<script>
+window.ALIN = (function(){
+  var dados = {}, ouvindo = false, PES = [], filtro = '__time';
+  try { window.EQUIPE.vincular(PES, 'nomes', function(){ if (ativa()) render(); }); } catch(e) {}
+  function ativa(){ var v = document.getElementById('view_alinhamento'); return v && v.classList.contains('active'); }
+  function U(){ return window.APPAUTH && window.APPAUTH.usuarioAtual; }
+  function adm(){ var u = U(); return !!u && u.role === 'admin'; }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function ref(){ return window.fb.doc(window.fb.db, 'shared_data', 'alinhamentos'); }
+  function dataBR(d){ return d ? d.split('-').reverse().join('/') : ''; }
+  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; if (ativa() && !document.getElementById('al_ov')) render(); }, function(e){ console.error('ALIN', e); }); }
+  window.addEventListener('userAuthed', ouvir); setTimeout(ouvir, 0);
+  function gravar(obj){ var i = document.getElementById('saveInd_al'); if (i){ i.textContent = 'Salvando...'; i.classList.add('show'); } return window.fb.setDoc(ref(), obj, {merge:true}).then(function(){ if (i) i.textContent = '✓ Salvo'; }).catch(function(e){ alert('Não consegui salvar: ' + (e.message||e)); }); }
+  function lista(){ var r = dados.registros || {}; return Object.keys(r).filter(function(id){ return !r[id]._apagado; }).map(function(id){ return Object.assign({ id:id }, r[id]); }).sort(function(a,b){ return (b.data||'').localeCompare(a.data||''); }); }
+  function blocosHTML(txt){
+    var blocos = [], at = null;
+    String(txt||'').split('\n').forEach(function(l){ l = l.trim(); if (!l) return;
+      if (/^##\s*/.test(l)) { at = { t: l.replace(/^##\s*/, ''), it: [] }; blocos.push(at); }
+      else { if (!at) { at = { t: '', it: [] }; blocos.push(at); } at.it.push(l.replace(/^[-•]\s*/, '')); } });
+    return '<div class="rv-res-grid">' + blocos.map(function(b){ return '<div class="rv-res-b">' + (b.t ? '<h4>' + esc(b.t) + '</h4>' : '') + '<ul>' + b.it.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
+  }
+  /* recebe registros vindos do Review (os de esclarecimento e ajustes) */
+  function receber(regs){ var o = { registros: {} }; Object.keys(regs).forEach(function(id){ o.registros[id] = regs[id]; }); dados.registros = Object.assign({}, dados.registros, o.registros); return gravar(o); }
+  function render(){
+    ouvir();
+    document.querySelectorAll('#view_alinhamento .al-adm').forEach(function(e){ e.style.display = adm() ? '' : 'none'; });
+    var ch = document.getElementById('al_chips'), el = document.getElementById('al_list'); if (!ch || !el) return;
+    var regs = lista(), quem = {};
+    regs.forEach(function(r){ Object.keys(r.pessoas||{}).forEach(function(p){ if ((r.pessoas[p]||'').trim()) quem[p] = 1; }); });
+    var pes = PES.filter(function(p){ return quem[p]; }).concat(Object.keys(quem).filter(function(p){ return PES.indexOf(p) < 0; }));
+    if (filtro !== '__time' && pes.indexOf(filtro) < 0) filtro = '__time';
+    ch.innerHTML = '<button class="'+(filtro==='__time'?'on':'')+'" onclick="window.ALIN.filtrar(\'__time\')">👥 Time todo</button>' + pes.map(function(p){ return '<button class="'+(filtro===p?'on':'')+'" onclick="window.ALIN.filtrar(\''+esc(p).replace(/'/g,"\\'")+'\')">'+esc(p)+'</button>'; }).join('');
+    var ls = filtro === '__time' ? regs : regs.filter(function(r){ return ((r.pessoas||{})[filtro]||'').trim(); });
+    if (!ls.length) { el.innerHTML = '<div class="rv-vazio">Nenhum registro ainda.</div>'; return; }
+    el.innerHTML = '<div class="rv-reg-list">' + ls.map(function(r){
+      var s = filtro === '__time' ? String(r.texto||'').split('\n').filter(function(l){ return /^##/.test(l.trim()); }).map(function(l){ return l.replace(/^##\s*/,''); }).join(' · ') : r.pessoas[filtro];
+      return '<button class="rv-reg-card" onclick="window.ALIN.abrir(\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+(filtro!=='__time'?' · '+esc(filtro):'')+'</div><div class="t">'+esc(r.titulo||'Alinhamento')+'</div><div class="s">'+esc(s||'')+'</div></button>';
+    }).join('') + '</div>';
+  }
+  function filtrar(p){ filtro = p; render(); }
+  function fechar(){ var o = document.getElementById('al_ov'); if (o) o.remove(); }
+  function ov(html){ fechar(); var o = document.createElement('div'); o.className = 'rv-ov'; o.id = 'al_ov'; o.onclick = function(e){ if (e.target === o) fechar(); }; o.innerHTML = '<div class="rv-box">'+html+'</div>'; document.body.appendChild(o); }
+  function abrir(id){
+    var r = (dados.registros||{})[id]; if (!r) return;
+    var pess = r.pessoas || {}, so = filtro !== '__time' ? filtro : null, corpo;
+    if (so) corpo = '<div class="rv-pess"><h4>🗣️ O que foi alinhado com '+esc(so)+'</h4><div class="rv-pess-it">'+esc(pess[so]||'')+'</div></div><div class="rv-res-bt"><button class="btn btn-ghost" onclick="window.ALIN.filtrar(\'__time\');window.ALIN.abrir(\''+id+'\')">👥 Ver o registro do time todo</button></div>';
+    else { var ps = Object.keys(pess).filter(function(p){ return (pess[p]||'').trim(); }); corpo = blocosHTML(r.texto) + (ps.length ? '<div class="rv-pess"><h4>🗣️ Por pessoa</h4>'+ps.map(function(p){ return '<div class="rv-pess-it"><b>'+esc(p)+'</b>'+esc(pess[p])+'</div>'; }).join('')+'</div>' : ''); }
+    ov('<div class="top"><div><div class="rv-res-tit" style="margin:0;color:var(--laranja,#FD7400)">📅 '+dataBR(r.data)+(so?' · '+esc(so):' · Time todo')+'</div><h3>'+esc(r.titulo||'Alinhamento')+'</h3></div><div style="display:flex;gap:6px">'+(adm()?'<button class="btn btn-ghost" onclick="window.ALIN.editar(\''+id+'\')">✏️ Editar</button>':'')+'<button class="btn btn-ghost" onclick="window.ALIN.fechar()">✕</button></div></div>' + corpo);
+  }
+  function editar(id){
+    if (!adm()) return;
+    var r = id ? ((dados.registros||{})[id] || {}) : { data: new Date().toISOString().slice(0,10), pessoas: {} };
+    var pess = r.pessoas || {}, nomes = PES.slice(); Object.keys(pess).forEach(function(p){ if (nomes.indexOf(p) < 0) nomes.push(p); });
+    ov('<div class="top"><h3>'+(id?'✏️ Editar registro':'+ Novo registro')+'</h3><button class="btn btn-ghost" onclick="window.ALIN.fechar()">✕</button></div>' +
+      '<label>Data da reunião</label><input type="date" id="al_data" value="'+esc(r.data||'')+'">' +
+      '<label>Título</label><input id="al_tit" value="'+esc(r.titulo||'')+'" placeholder="Ex.: Esclarecimento e ajustes · Pós-venda e CS">' +
+      '<label>O que foi alinhado com o time</label><textarea id="al_txt" rows="10" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">'+esc(r.texto||'')+'</textarea>' +
+      '<label>O que foi alinhado com cada pessoa (deixe em branco quem não teve ponto)</label>' + nomes.map(function(p){ return '<div style="margin-bottom:6px"><div style="font-size:12.5px;font-weight:700;margin:6px 0 3px">'+esc(p)+'</div><textarea class="al_p" data-p="'+esc(p)+'" rows="2">'+esc(pess[p]||'')+'</textarea></div>'; }).join('') +
+      '<div class="rv-res-bt">'+(id?'<button class="btn btn-ghost" style="margin-right:auto" onclick="window.ALIN.apagar(\''+id+'\')">🗑 Apagar</button>':'')+'<button class="btn btn-ghost" onclick="window.ALIN.fechar()">Cancelar</button><button class="btn btn-amber" onclick="window.ALIN.salvar(\''+(id||'')+'\')">💾 Salvar</button></div>');
+  }
+  function salvar(id){
+    var pessoas = {}; document.querySelectorAll('#al_ov .al_p').forEach(function(t){ var v = t.value.trim(); if (v) pessoas[t.getAttribute('data-p')] = v; });
+    var reg = { data: document.getElementById('al_data').value || new Date().toISOString().slice(0,10), titulo: document.getElementById('al_tit').value.trim(), texto: document.getElementById('al_txt').value, pessoas: pessoas, ts: Date.now() };
+    var o = { registros: {} }, nid = 'al_' + Date.now();
+    if (id) o.registros[id] = { _apagado: true };
+    o.registros[nid] = reg;
+    dados.registros = Object.assign({}, dados.registros, o.registros);
+    gravar(o).then(render); fechar(); render();
+  }
+  function apagar(id){ if (!confirm('Apagar este registro?')) return; var o = { registros: {} }; o.registros[id] = { _apagado: true }; dados.registros = Object.assign({}, dados.registros, o.registros); gravar(o).then(render); fechar(); render(); }
+  return { render:render, filtrar:filtrar, abrir:abrir, editar:editar, salvar:salvar, apagar:apagar, fechar:fechar, receber:receber };
+})();
+</script>
 <script>
 window.REV = (function(){
   var PAUTA = [
@@ -2619,6 +2710,19 @@ window.REV = (function(){
     for (var i = 0; i < 5; i++) { o['2026-12'].decisoes['grd' + i] = { _apagado: true }; var d = ((dados['2026-12']||{}).decisoes||{})['grd' + i]; if (d) d._apagado = true; }
     dados.seeds = Object.assign({}, dados.seeds, o.seeds); gravar(o);
   }
+  /* 22/12/2026: registros de esclarecimento e ajustes saem do Review e vão para o módulo Alinhamento Geral. */
+  var movendo = false;
+  function moverParaAlinhamento(){
+    if (movendo || !adm() || !window.ALIN) return;
+    var mv = {}, o = {};
+    Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).forEach(function(m){ var r = (dados[m]||{}).registros || {};
+      Object.keys(r).forEach(function(id){ var x = r[id]; if (!x || x._apagado || !(x.tipo === 'extra' || id === 'reg_1812')) return;
+        var c = Object.assign({}, x); delete c.tipo; if (id === 'reg_1812' && /alinhamento/i.test(c.titulo||'')) c.titulo = 'Esclarecimento e ajustes · Pós-venda e CS';
+        mv[id] = c; o[m] = o[m] || { registros: {} }; o[m].registros[id] = { _apagado: true }; }); });
+    if (!Object.keys(mv).length) return;
+    movendo = true;
+    window.ALIN.receber(mv).then(function(){ Object.keys(o).forEach(function(m){ Object.keys(o[m].registros).forEach(function(id){ dados[m].registros[id] = { _apagado: true }; }); }); return gravar(o); }).then(function(){ movendo = false; render(); }, function(){ movendo = false; });
+  }
   function dataBR(d){ return d ? d.split('-').reverse().join('/') : ''; }
   function decsDe(p){ var out = []; Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).forEach(function(m){ out = out.concat(lst(m, 'decisoes').filter(function(d){ return d.resp === p && !d.feita; })); }); return out; }
   function renderResumo(){
@@ -2632,7 +2736,7 @@ window.REV = (function(){
     if (!lista.length) { el.innerHTML = '<div class="rv-vazio">Nenhum registro ainda.</div>'; return; }
     el.innerHTML = '<div class="rv-reg-list">' + lista.map(function(r){
       var s = regPessoa === '__time' ? String(r.texto||'').split('\n').filter(function(l){ return /^##/.test(l.trim()); }).map(function(l){ return l.replace(/^##\s*/,''); }).join(' · ') : r.pessoas[regPessoa];
-      return '<button class="rv-reg-card" onclick="window.REV.abrirRegistro(\''+r.mes+'\',\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+' · '+(r.tipo==='extra'?'⚡ Extra':'🔁 Mensal')+(regPessoa!=='__time'?' · '+esc(regPessoa):'')+'</div><div class="t">'+esc(r.titulo||'Reunião')+'</div><div class="s">'+esc(s||'')+'</div></button>';
+      return '<button class="rv-reg-card" onclick="window.REV.abrirRegistro(\''+r.mes+'\',\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+(regPessoa!=='__time'?' · '+esc(regPessoa):'')+'</div><div class="t">'+esc(r.titulo||'Reunião')+'</div><div class="s">'+esc(s||'')+'</div></button>';
     }).join('') + '</div>';
   }
   function filtroReg(p){ regPessoa = p; renderResumo(); }
@@ -2659,7 +2763,6 @@ window.REV = (function(){
     var pess = r.pessoas || {}, nomes = PES.slice(); Object.keys(pess).forEach(function(p){ if (nomes.indexOf(p) < 0) nomes.push(p); });
     abrirOv('<div class="top"><h3>'+(id?'✏️ Editar registro':'+ Novo registro')+'</h3><button class="btn btn-ghost" onclick="window.REV.fecharOv()">✕</button></div>' +
       '<label>Data da reunião</label><input type="date" id="rg_data" value="'+esc(r.data||'')+'">' +
-      '<label>Tipo</label><select id="rg_tipo" style="width:100%;border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--border)"><option value="mensal"'+(r.tipo!=='extra'?' selected':'')+'>🔁 Ello 360 Review mensal (dificuldades, travas e andamento)</option><option value="extra"'+(r.tipo==='extra'?' selected':'')+'>⚡ Extra: esclarecimento e ajustes</option></select>' +
       '<label>Título</label><input id="rg_tit" value="'+esc(r.titulo||'')+'" placeholder="Ex.: Reunião de alinhamento · Pós-venda e CS">' +
       '<label>Resumo do time</label><textarea id="rg_txt" rows="10" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">'+esc(r.texto||'')+'</textarea>' +
       '<label>O que cada pessoa trouxe (deixe em branco quem não falou)</label>' + nomes.map(function(p){ return '<div style="margin-bottom:6px"><div style="font-size:12.5px;font-weight:700;margin:6px 0 3px">'+esc(p)+'</div><textarea class="rg_p" data-p="'+esc(p)+'" rows="2">'+esc(pess[p]||'')+'</textarea></div>'; }).join('') +
@@ -2668,7 +2771,7 @@ window.REV = (function(){
   function salvarRegistro(m, id){
     var data = document.getElementById('rg_data').value || new Date().toISOString().slice(0,10), mes = data.slice(0,7);
     var pessoas = {}; document.querySelectorAll('#rv_ov .rg_p').forEach(function(t){ var v = t.value.trim(); if (v) pessoas[t.getAttribute('data-p')] = v; });
-    var reg = { data: data, tipo: document.getElementById('rg_tipo').value, titulo: document.getElementById('rg_tit').value.trim(), texto: document.getElementById('rg_txt').value, pessoas: pessoas, ts: Date.now() };
+    var reg = { data: data, titulo: document.getElementById('rg_tit').value.trim(), texto: document.getElementById('rg_txt').value, pessoas: pessoas, ts: Date.now() };
     /* sempre grava um registro novo e apaga o antigo: assim nada do texto anterior fica "grudado" pelo merge */
     var o = {}, nid = 'reg_' + Date.now();
     if (id && m) { o[m] = { registros: {} }; o[m].registros[id] = { _apagado: true }; dados[m] = dados[m] || {}; dados[m].registros = dados[m].registros || {}; dados[m].registros[id] = { _apagado: true }; }
@@ -2677,7 +2780,7 @@ window.REV = (function(){
     gravar(o).then(render); fecharOv(); render();
   }
   function apagarRegistro(m, id){ if (!confirm('Apagar este registro?')) return; var o = {}; o[m] = { registros: {} }; o[m].registros[id] = { _apagado: true }; ((dados[m]||{}).registros||{})[id] = { _apagado: true }; gravar(o).then(render); fecharOv(); render(); }
-  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); semearResumo(); migrarResumo(); tirarCobranca1812(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
+  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); semearResumo(); migrarResumo(); tirarCobranca1812(); moverParaAlinhamento(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
   function gravar(obj){ var i = document.getElementById('saveInd_rv'); if (i){ i.textContent = 'Salvando...'; i.classList.add('show'); } return window.fb.setDoc(ref(), obj, {merge:true}).then(function(){ if (i) i.textContent = '✓ Salvo'; }).catch(function(e){ alert('Não consegui salvar: ' + (e.message||e)); }); }
   function setM(campo, id, val){ var o = {}; o[mesSel] = {}; o[mesSel][campo] = {}; o[mesSel][campo][id] = val; var d = dados[mesSel] = dados[mesSel] || {}; d[campo] = d[campo] || {}; d[campo][id] = Object.assign({}, d[campo][id]||{}, val); return gravar(o); }
   function lst(m, campo){ var c = (dados[m]||{})[campo] || {}; return Object.keys(c).map(function(id){ return Object.assign({id:id, mes:m}, c[id]); }).filter(function(x){ return !x._apagado; }); }
@@ -4101,8 +4204,8 @@ function fecharDrawer() {
 var ABAS_OCULTAS = ['reuniao','pauta','rco','campanha','desafioreuniao','indicacoes']; // saíram do menu em 01/12; os dados continuam guardados
 function mostrarTool(nome) {
   if (ABAS_OCULTAS.indexOf(nome) > -1) nome = 'home';
-  var views = { home:'view_home', reuniao:'view_reuniao', oneone:'view_oneone', treinamentos:'view_treinamentos', roleplay:'view_roleplay', pop:'view_pop', pauta:'view_pauta', rco:'view_rco', campanha:'view_campanha', checklist:'view_checklist', chat:'view_chat', podio:'view_podio', agenda:'view_agenda', feedback:'view_feedback', contratos:'view_contratos', cargos:'view_cargos', desafioreuniao:'view_desafioreuniao', provas:'view_provas', dashboard:'view_dashboard', atualizacoes:'view_atualizacoes', pdl:'view_pdl', posvendas:'view_posvendas', daily:'view_daily', mensagens:'view_mensagens', indicacoes:'view_indicacoes', review:'view_review' };
-  var crumbs = { home:'Menu Principal', reuniao:'Reunião Semanal', oneone:'One-on-One', treinamentos:'Treinamentos', roleplay:'Role Play', pop:'POP', pauta:'Pauta da Reunião', rco:'Comercial + Operacional', campanha:'Campanha', checklist:'Checklist', chat:'Chat do time', podio:'Pódio · Competição', agenda:'Agenda do time', feedback:'Feedback', contratos:'Contratos', cargos:'Cargos', desafioreuniao:'Desafio Reunião', provas:'Provas', dashboard:'Dashboard de Provas', atualizacoes:'Atualizações', pdl:'Escolha de Líder', posvendas:'Comercial Pós-vendas', daily:'Daily', mensagens:'Central de Mensagens', indicacoes:'Indicações', review:'Ello 360 Review' };
+  var views = { home:'view_home', reuniao:'view_reuniao', oneone:'view_oneone', treinamentos:'view_treinamentos', roleplay:'view_roleplay', pop:'view_pop', pauta:'view_pauta', rco:'view_rco', campanha:'view_campanha', checklist:'view_checklist', chat:'view_chat', podio:'view_podio', agenda:'view_agenda', feedback:'view_feedback', contratos:'view_contratos', cargos:'view_cargos', desafioreuniao:'view_desafioreuniao', provas:'view_provas', dashboard:'view_dashboard', atualizacoes:'view_atualizacoes', pdl:'view_pdl', posvendas:'view_posvendas', daily:'view_daily', mensagens:'view_mensagens', indicacoes:'view_indicacoes', review:'view_review', alinhamento:'view_alinhamento' };
+  var crumbs = { home:'Menu Principal', reuniao:'Reunião Semanal', oneone:'One-on-One', treinamentos:'Treinamentos', roleplay:'Role Play', pop:'POP', pauta:'Pauta da Reunião', rco:'Comercial + Operacional', campanha:'Campanha', checklist:'Checklist', chat:'Chat do time', podio:'Pódio · Competição', agenda:'Agenda do time', feedback:'Feedback', contratos:'Contratos', cargos:'Cargos', desafioreuniao:'Desafio Reunião', provas:'Provas', dashboard:'Dashboard de Provas', atualizacoes:'Atualizações', pdl:'Escolha de Líder', posvendas:'Comercial Pós-vendas', daily:'Daily', mensagens:'Central de Mensagens', indicacoes:'Indicações', review:'Ello 360 Review', alinhamento:'Alinhamento Geral' };
   var adminOnly = ['reuniao','rco','dashboard','atualizacoes','pdl','mensagens'];
   var user = window.APPAUTH && window.APPAUTH.usuarioAtual;
   if (user && user.role === 'liderado' && adminOnly.indexOf(nome) > -1) {
@@ -4122,6 +4225,7 @@ function mostrarTool(nome) {
   if (nome === 'oneone' && window.OO && window.OO.entrar) window.OO.entrar();
   if (nome === 'indicacoes' && window.IND) window.IND.render();
   if (nome === 'review' && window.REV) window.REV.render();
+  if (nome === 'alinhamento' && window.ALIN) window.ALIN.render();
   if (nome === 'treinamentos' && window.TR) window.TR.render();
   if (nome === 'roleplay' && window.RP) window.RP.render();
   if (nome === 'pop' && window.POP) window.POP.render();
@@ -14646,7 +14750,7 @@ textarea.q-input:focus, .tr-modal input:focus, .tr-modal select:focus, .tr-modal
 (function(){
   var SECOES = [
     { id:'pessoas',     nome:'Gestão de Pessoas',   itens:['atualizacoes','cargos','contratos','pdl','feedback'] },
-    { id:'reunioes',    nome:'Reuniões',            itens:['daily','review','oneone'] },
+    { id:'reunioes',    nome:'Reuniões',            itens:['daily','alinhamento','review','oneone'] },
     { id:'rotina',      nome:'Rotina e Resultados', itens:['agenda','chat','checklist','mensagens','podio','posvendas'] },
     { id:'treinamento', nome:'Treinamento',         itens:['pop','provas','roleplay','treinamentos'] }
   ];
