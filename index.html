@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h30</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h35</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2608,7 +2608,7 @@ window.REV = (function(){
   function migrarResumo(){
     if (!adm() || (dados.seeds && dados.seeds.registros_1812)) return;
     var r = (dados['2026-12']||{}).resumo; if (!r) return;
-    var o = { seeds: { registros_1812: Date.now() } }; o['2026-12'] = { registros: { reg_1812: { data:'2026-12-18', titulo: r.titulo || 'Reunião de alinhamento · Pós-venda e CS', texto: r.texto || '', pessoas: PESSOAS_1812, ts: Date.now() } } };
+    var o = { seeds: { registros_1812: Date.now() } }; o['2026-12'] = { registros: { reg_1812: { data:'2026-12-18', tipo:'extra', titulo: 'Esclarecimento e ajustes · Pós-venda e CS', texto: r.texto || '', pessoas: PESSOAS_1812, ts: Date.now() } } };
     dados.seeds = Object.assign({}, dados.seeds, o.seeds); dados['2026-12'] = Object.assign({}, dados['2026-12'], { registros: o['2026-12'].registros });
     gravar(o);
   }
@@ -2625,7 +2625,7 @@ window.REV = (function(){
     if (!lista.length) { el.innerHTML = '<div class="rv-vazio">Nenhum registro ainda.</div>'; return; }
     el.innerHTML = '<div class="rv-reg-list">' + lista.map(function(r){
       var s = regPessoa === '__time' ? String(r.texto||'').split('\n').filter(function(l){ return /^##/.test(l.trim()); }).map(function(l){ return l.replace(/^##\s*/,''); }).join(' · ') : r.pessoas[regPessoa];
-      return '<button class="rv-reg-card" onclick="window.REV.abrirRegistro(\''+r.mes+'\',\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+(regPessoa!=='__time'?' · '+esc(regPessoa):'')+'</div><div class="t">'+esc(r.titulo||'Reunião')+'</div><div class="s">'+esc(s||'')+'</div></button>';
+      return '<button class="rv-reg-card" onclick="window.REV.abrirRegistro(\''+r.mes+'\',\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+' · '+(r.tipo==='extra'?'⚡ Extra':'🔁 Mensal')+(regPessoa!=='__time'?' · '+esc(regPessoa):'')+'</div><div class="t">'+esc(r.titulo||'Reunião')+'</div><div class="s">'+esc(s||'')+'</div></button>';
     }).join('') + '</div>';
   }
   function filtroReg(p){ regPessoa = p; renderResumo(); }
@@ -2652,6 +2652,7 @@ window.REV = (function(){
     var pess = r.pessoas || {}, nomes = PES.slice(); Object.keys(pess).forEach(function(p){ if (nomes.indexOf(p) < 0) nomes.push(p); });
     abrirOv('<div class="top"><h3>'+(id?'✏️ Editar registro':'+ Novo registro')+'</h3><button class="btn btn-ghost" onclick="window.REV.fecharOv()">✕</button></div>' +
       '<label>Data da reunião</label><input type="date" id="rg_data" value="'+esc(r.data||'')+'">' +
+      '<label>Tipo</label><select id="rg_tipo" style="width:100%;border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--border)"><option value="mensal"'+(r.tipo!=='extra'?' selected':'')+'>🔁 Ello 360 Review mensal (dificuldades, travas e andamento)</option><option value="extra"'+(r.tipo==='extra'?' selected':'')+'>⚡ Extra: esclarecimento e ajustes</option></select>' +
       '<label>Título</label><input id="rg_tit" value="'+esc(r.titulo||'')+'" placeholder="Ex.: Reunião de alinhamento · Pós-venda e CS">' +
       '<label>Resumo do time</label><textarea id="rg_txt" rows="10" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">'+esc(r.texto||'')+'</textarea>' +
       '<label>O que cada pessoa trouxe (deixe em branco quem não falou)</label>' + nomes.map(function(p){ return '<div style="margin-bottom:6px"><div style="font-size:12.5px;font-weight:700;margin:6px 0 3px">'+esc(p)+'</div><textarea class="rg_p" data-p="'+esc(p)+'" rows="2">'+esc(pess[p]||'')+'</textarea></div>'; }).join('') +
@@ -2660,7 +2661,7 @@ window.REV = (function(){
   function salvarRegistro(m, id){
     var data = document.getElementById('rg_data').value || new Date().toISOString().slice(0,10), mes = data.slice(0,7);
     var pessoas = {}; document.querySelectorAll('#rv_ov .rg_p').forEach(function(t){ var v = t.value.trim(); if (v) pessoas[t.getAttribute('data-p')] = v; });
-    var reg = { data: data, titulo: document.getElementById('rg_tit').value.trim(), texto: document.getElementById('rg_txt').value, pessoas: pessoas, ts: Date.now() };
+    var reg = { data: data, tipo: document.getElementById('rg_tipo').value, titulo: document.getElementById('rg_tit').value.trim(), texto: document.getElementById('rg_txt').value, pessoas: pessoas, ts: Date.now() };
     /* sempre grava um registro novo e apaga o antigo: assim nada do texto anterior fica "grudado" pelo merge */
     var o = {}, nid = 'reg_' + Date.now();
     if (id && m) { o[m] = { registros: {} }; o[m].registros[id] = { _apagado: true }; dados[m] = dados[m] || {}; dados[m].registros = dados[m].registros || {}; dados[m].registros[id] = { _apagado: true }; }
