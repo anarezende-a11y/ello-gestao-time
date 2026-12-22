@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h35</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h40</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2612,6 +2612,13 @@ window.REV = (function(){
     dados.seeds = Object.assign({}, dados.seeds, o.seeds); dados['2026-12'] = Object.assign({}, dados['2026-12'], { registros: o['2026-12'].registros });
     gravar(o);
   }
+  /* 22/12/2026: a reunião de 18/12 não gera cobrança, só manter o que foi alinhado. Tira as 5 decisões dela da lista. Roda uma vez. */
+  function tirarCobranca1812(){
+    if (!adm() || (dados.seeds && dados.seeds.sem_cobranca_1812)) return;
+    var o = { seeds: { sem_cobranca_1812: Date.now() } }; o['2026-12'] = { decisoes: {} };
+    for (var i = 0; i < 5; i++) { o['2026-12'].decisoes['grd' + i] = { _apagado: true }; var d = ((dados['2026-12']||{}).decisoes||{})['grd' + i]; if (d) d._apagado = true; }
+    dados.seeds = Object.assign({}, dados.seeds, o.seeds); gravar(o);
+  }
   function dataBR(d){ return d ? d.split('-').reverse().join('/') : ''; }
   function decsDe(p){ var out = []; Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).forEach(function(m){ out = out.concat(lst(m, 'decisoes').filter(function(d){ return d.resp === p && !d.feita; })); }); return out; }
   function renderResumo(){
@@ -2670,7 +2677,7 @@ window.REV = (function(){
     gravar(o).then(render); fecharOv(); render();
   }
   function apagarRegistro(m, id){ if (!confirm('Apagar este registro?')) return; var o = {}; o[m] = { registros: {} }; o[m].registros[id] = { _apagado: true }; ((dados[m]||{}).registros||{})[id] = { _apagado: true }; gravar(o).then(render); fecharOv(); render(); }
-  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); semearResumo(); migrarResumo(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
+  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); semearResumo(); migrarResumo(); tirarCobranca1812(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
   function gravar(obj){ var i = document.getElementById('saveInd_rv'); if (i){ i.textContent = 'Salvando...'; i.classList.add('show'); } return window.fb.setDoc(ref(), obj, {merge:true}).then(function(){ if (i) i.textContent = '✓ Salvo'; }).catch(function(e){ alert('Não consegui salvar: ' + (e.message||e)); }); }
   function setM(campo, id, val){ var o = {}; o[mesSel] = {}; o[mesSel][campo] = {}; o[mesSel][campo][id] = val; var d = dados[mesSel] = dados[mesSel] || {}; d[campo] = d[campo] || {}; d[campo][id] = Object.assign({}, d[campo][id]||{}, val); return gravar(o); }
   function lst(m, campo){ var c = (dados[m]||{})[campo] || {}; return Object.keys(c).map(function(id){ return Object.assign({id:id, mes:m}, c[id]); }).filter(function(x){ return !x._apagado; }); }
