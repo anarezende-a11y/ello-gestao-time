@@ -1818,7 +1818,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 11h55</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 12h05</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2498,7 +2498,35 @@ window.REV = (function(){
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function ref(){ return window.fb.doc(window.fb.db, 'shared_data', 'review360'); }
   function nomeMes(m){ var p = m.split('-'); return new Date(+p[0], +p[1]-1, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'}); }
-  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
+  /* 22/12/2026: pontos da reunião de alinhamento (notas do Granola) entram no Review de dezembro. Roda uma vez. */
+  var GRANOLA_ITENS = [
+    ['Comercial','Funil comercial da 360 muito mecânico e com muitas travas','Felipe: difícil adaptar ao ritmo de cada cliente; histórico do cliente muito curto, sem espaço para informações. Não está usando o funil.','Rever as travas do funil e ampliar o histórico do cliente.'],
+    ['Gestores de usinas','Falta uma busca geral na 360 (tipo Ctrl+F)','Kuka: difícil localizar clientes rápido.','Criar lupa/busca geral na plataforma.'],
+    ['Gestores de usinas','Vendas que não aparecem na carteira','Kuka: venda subida aparece só no financeiro, não na carteira.','Gustavo verificar e corrigir o vínculo venda × carteira.'],
+    ['CS','Sistema travou ao subir venda de monitoramento no card','Sharon: pediu telefone sem ter campo para preencher. Gustavo já anotou como bug.','Corrigir o bug do campo de telefone.'],
+    ['Sistemas (360, SolarZ, Gronner, plataforma)','Anexar imagem nas atividades do card','Amanda: prints, conversas e protocolos precisam ficar no card como prova (ex.: promessa de 16 placas).','Opção de anexar imagem nas atividades (já encaminhado ao Gustavo).'],
+    ['Outro setor','Respostas entre setores sem clareza','Ex.: "Carlinho foi tentar instalar o poste, entretanto não é viável", sem dizer o porquê (caminhão não passa no beco).','Toda resposta com o motivo; todo reporte com data, hora e contexto.'],
+    ['Outro setor','Ordens de serviço abertas sem informação técnica','Gera cancelamento e retrabalho.','Filtro técnico antes da OS seguir, ou padrão por tipo de serviço.'],
+    ['Outro setor','Ninguém sabe exatamente quem faz o quê em cada setor','Engenharia pergunta para Ana/Gustavo o que é do CS; CS pergunta para engenharia o que é de outro setor.','Documentar o responsável por cada etapa e tipo de tarefa.'],
+    ['Clientes','Apresentação do app falha / vendedor passa informação errada','Se o cliente pergunta mais de duas vezes, a explicação não foi clara. "Não precisa trocar nada" gera cancelamento e reclamação no CS.','Pedir para o cliente repetir o que entendeu; vídeo/visita para idosos; playbook de atendimento.'],
+    ['Sistemas (360, SolarZ, Gronner, plataforma)','Chat interno da 360 pouco usado','A maioria ainda usa WhatsApp para falar entre setores.','Centralizar a comunicação interna no chat da 360, com notificação; WhatsApp só para cliente.'],
+    ['Outro setor','Celesc demora para liberar sistema após troca de medidor','O CS só descobre a reprovação/pendência por acaso.','Engenharia avisar o CS quando a Celesc reprovar ou não liberar.']
+  ];
+  var GRANOLA_DECS = [
+    ['Documentar quem faz o quê em cada setor (CS, engenharia, comercial)','Ana','2027-01-15'],
+    ['Criar playbooks de atendimento (apresentação do app e onboard)','Felipe','2027-01-22'],
+    ['Gustavo criar o passo a passo das atualizações levantadas na reunião','Gustavo','2027-01-15'],
+    ['Verificar e corrigir bug de venda não vinculada à carteira','Gustavo','2027-01-08'],
+    ['Definir processo de aviso ao CS quando a Celesc reprovar ou não liberar sistema','Ana','2027-01-15']
+  ];
+  function semearGranola(){
+    if (!adm() || (dados.seeds && dados.seeds.granola_2212)) return;
+    var m = '2026-12', o = { seeds: { granola_2212: Date.now() } }; o[m] = { itens: {}, decisoes: {} };
+    GRANOLA_ITENS.forEach(function(x, i){ o[m].itens['gr' + i] = { area: x[0], titulo: x[1], exemplo: x[2], sugestao: x[3], por: 'Reunião de alinhamento (Granola)', ts: Date.now() + i }; });
+    GRANOLA_DECS.forEach(function(x, i){ o[m].decisoes['grd' + i] = { texto: x[0], resp: x[1], prazo: x[2], feita: false, ts: Date.now() + i }; });
+    dados.seeds = o.seeds; gravar(o);
+  }
+  function ouvir(){ if (ouvindo || !window.fb || !U()) return; ouvindo = true; window.fb.onSnapshot(ref(), function(s){ dados = (s.exists && s.exists() ? s.data() : {}) || {}; try { semearGranola(); } catch(e) {} if (ativa() && !document.activeElement.closest('#view_review textarea, #view_review input')) render(); }, function(e){ console.error('REV', e); }); }
   function gravar(obj){ var i = document.getElementById('saveInd_rv'); if (i){ i.textContent = 'Salvando...'; i.classList.add('show'); } return window.fb.setDoc(ref(), obj, {merge:true}).then(function(){ if (i) i.textContent = '✓ Salvo'; }).catch(function(e){ alert('Não consegui salvar: ' + (e.message||e)); }); }
   function setM(campo, id, val){ var o = {}; o[mesSel] = {}; o[mesSel][campo] = {}; o[mesSel][campo][id] = val; var d = dados[mesSel] = dados[mesSel] || {}; d[campo] = d[campo] || {}; d[campo][id] = Object.assign({}, d[campo][id]||{}, val); return gravar(o); }
   function lst(m, campo){ var c = (dados[m]||{})[campo] || {}; return Object.keys(c).map(function(id){ return Object.assign({id:id, mes:m}, c[id]); }).filter(function(x){ return !x._apagado; }); }
@@ -2506,7 +2534,7 @@ window.REV = (function(){
   function render(){
     ouvir();
     var sm = document.getElementById('rv_mes'); if (!sm) return;
-    var meses = Object.keys(dados).concat([mesAtual()]).filter(function(v,i,a){ return a.indexOf(v) === i; }).sort().reverse();
+    var meses = Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).concat([mesAtual()]).filter(function(v,i,a){ return a.indexOf(v) === i; }).sort().reverse();
     sm.innerHTML = meses.map(function(m){ return '<option value="'+m+'"'+(m===mesSel?' selected':'')+'>'+nomeMes(m)+'</option>'; }).join('');
     document.querySelectorAll('#view_review .rv-adm').forEach(function(e){ e.style.display = adm() ? '' : 'none'; });
     var pr = document.getElementById('rv_prox'); pr.innerHTML = '📅 Toda <b>1ª terça do mês às 14h</b> · cada um registra a sua dificuldade antes da reunião';
@@ -5458,6 +5486,7 @@ function iniciarListener_t() {
     let mudou = false;
     CATEGORIAS_PADRAO.forEach(c => { if (!data.categorias.includes(c)) { data.categorias.push(c); mudou = true; } });
     cachedData = data;
+    if (semearTreinGranola(data)) mudou = true;
     if (mudou) setData(data);
     render();
   }, err => console.error('TR snapshot error', err));
@@ -5465,6 +5494,31 @@ function iniciarListener_t() {
 window.addEventListener('userAuthed', iniciarListener_t);
 if (window.APPAUTH && window.APPAUTH.usuarioAtual) iniciarListener_t();
 function uid() { return 't_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+/* 22/12/2026: treinamentos de janeiro montados a partir das notas da reunião de alinhamento (Granola). Roda uma vez. */
+function semearTreinGranola(data) {
+  const u = window.APPAUTH && window.APPAUTH.usuarioAtual;
+  if (!u || u.role !== 'admin') return false;
+  data.seeds = data.seeds || {};
+  if (data.seeds.granola_2212) return false;
+  const ck = arr => arr.map(t => ({ texto: t, done: false }));
+  const base = Date.now();
+  [
+    { categoria:'CRM', titulo:'08/01 · Se não está no CRM, não existe',
+      descricao:'Treinamento de sexta, 08/01, das 16h30 às 18h.\n\nPor quê: na reunião de alinhamento ficou claro que o registro no card é a nossa prova. Se o cliente reclama meses depois (ex.: "o vendedor prometeu 16 placas"), o que vale é o que está registrado.\n\nConteúdo:\n• Tudo o que acontece com o cliente vai para as atividades do card: prints, conversas, protocolos.\n• Atividade que não deu para fazer: marcar "não consegui fazer" + motivo, para não ficar vencida sem contexto.\n• Tarefas vencidas: priorizar o que vence hoje para não acumular atraso. Quem mantém a casa arrumada tem moral para cobrar o outro setor.\n• O que não está no CRM não é contabilizado.\n\nPrática: cada um abre 3 clientes da própria carteira e completa o histórico ao vivo.',
+      checklist: ck(['Registrar toda interação com o cliente no card','Anexar prints e protocolos','Usar "não consegui fazer + motivo"','Zerar as tarefas que vencem hoje']) },
+    { categoria:'Pós-Venda', titulo:'15/01 · Clareza na comunicação entre setores',
+      descricao:'Treinamento de sexta, 15/01, das 16h30 às 18h.\n\nPor quê: a maior queixa nos One-on-Ones foi a falta de clareza nas respostas entre setores, o que gera idas e vindas e retrabalho.\n\nConteúdo:\n• Toda resposta leva o MOTIVO. Ruim: "Carlinho foi instalar o poste, mas não é viável". Bom: "não é viável porque o caminhão do poste não passa no beco".\n• Todo reporte leva data, hora e contexto. Ex.: "Cliente cobrado em 10/01 às 14h, não respondeu, 2ª ligação em 11/01, print anexado."\n• Ordem de serviço só segue com as informações técnicas completas.\n• Comunicação interna no chat da 360; WhatsApp fica para o cliente.\n\nPrática: reescrever em dupla 5 mensagens reais vagas, deixando claras.',
+      checklist: ck(['Toda resposta com o motivo','Todo reporte com data, hora e contexto','OS com informação técnica completa','Usar o chat da 360 para falar com outros setores']) },
+    { categoria:'Pós-Venda', titulo:'22/01 · Quem faz o quê: responsabilidades por setor',
+      descricao:'Treinamento de sexta, 22/01, das 16h30 às 18h.\n\nPor quê: a maior falha levantada foi que ninguém sabe exatamente quem é responsável por cada etapa, e as perguntas vão para a pessoa errada.\n\nConteúdo:\n• Mapa de responsabilidades: CS, gestores de usinas, comercial, triagem, onboard, engenharia.\n• O CS é o ponto de contato com o cliente; a engenharia não aciona o cliente direto, mas precisa passar a informação clara para o CS.\n• Folha de rosto do drive é do projetista (telefone e coordenada padronizados).\n• Celesc: quando reprovar ou não liberar o sistema após troca de medidor, a engenharia avisa o CS.\n\nPrática: cada um traz 3 dúvidas que recebeu esta semana e o grupo decide de quem era a responsabilidade.',
+      checklist: ck(['Conhecer o responsável por cada etapa','Direcionar a pergunta para o setor certo','Avisar o CS sobre pendências na Celesc']) },
+    { categoria:'Atendimento', titulo:'29/01 · Comunicação com o cliente e playbook de atendimento',
+      descricao:'Treinamento de sexta, 29/01, das 16h30 às 18h.\n\nPor quê: apresentações do aplicativo estão falhando e informações erradas passadas ao cliente (ex.: "não precisa trocar nada") viram cancelamento e reclamação.\n\nConteúdo:\n• Se o cliente pergunta mais de duas vezes, a explicação não foi clara.\n• Pedir para o cliente repetir o que entendeu; nunca assumir que ele compreendeu.\n• Cliente idoso ou com dificuldade: chamada de vídeo e, se possível, visita.\n• Nunca prometer o que não foi confirmado com a engenharia.\n• Playbook: cada um tem seu jeito, mas os pontos cruciais da apresentação do app e do onboard são iguais para todos.\n\nPrática: roleplay de apresentação do app com o "cliente" repetindo o que entendeu.',
+      checklist: ck(['Pedir para o cliente repetir o que entendeu','Usar vídeo/visita para quem tem dificuldade','Não prometer sem confirmar','Seguir os pontos cruciais do playbook']) }
+  ].forEach((m, i) => data.modulos.push(Object.assign({ id: 't_gr_' + i, criadoEm: base + i, video: '', materiais: [] }, m)));
+  data.seeds.granola_2212 = Date.now();
+  return true;
+}
 
 function render() {
   const data = getData();
