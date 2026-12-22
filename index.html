@@ -1821,7 +1821,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 13h00</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 13h10</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -2496,8 +2496,9 @@ window.IND = (function(){
     <div class="rv-top"><select id="rv_mes" onchange="window.REV.mes(this.value)"></select><span class="rv-prox" id="rv_prox"></span></div>
     <div class="rv-sec"><h3>📥 Traga a sua dificuldade</h3><div class="sub">Antes da reunião, cada um registra o que está travando na rotina. Na reunião, a gente discute e decide o que muda.</div>
       <div class="rv-form">
-        <select id="rv_area"><option>CS</option><option>Gestores de usinas</option><option>Comercial</option><option>Triagem</option><option>Documentação</option><option>Sistemas (360, SolarZ, Gronner, plataforma)</option><option>Clientes</option><option>Outro setor</option></select>
-        <input id="rv_tit" placeholder="Qual é a dificuldade? (curto)">
+        <select id="rv_pessoa" title="Quem está trazendo"></select>
+        <select id="rv_area" title="Sobre o quê"><option>Processo do meu setor</option><option>Sistemas (360, SolarZ, Gronner, plataforma)</option><option>Clientes</option><option>Outro setor</option></select>
+        <input id="rv_tit" class="full" placeholder="Qual é a dificuldade? (curto)">
         <textarea id="rv_ex" placeholder="Exemplo real: o que aconteceu, quanto tempo perdeu, quem depende de quem…"></textarea>
         <input id="rv_sug" class="full" placeholder="Sua sugestão de solução (opcional)">
         <div class="full"><button class="btn btn-amber" onclick="window.REV.addItem()">+ Enviar dificuldade</button></div>
@@ -2516,7 +2517,7 @@ window.IND = (function(){
     <span class="save-ind" id="saveInd_al">✓ Salvo</span>
   </div>
   <div class="wrap rv-wrap">
-    <div class="rv-sec rv-resumo"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>🧾 Registros</h3><div class="sub">Clique num registro para abrir. Veja o do time todo ou o de cada pessoa.</div></div><button class="btn btn-amber al-adm" onclick="window.ALIN.editar()">+ Novo registro</button></div><div class="rv-reg-chips" id="al_chips"></div><div id="al_list"></div></div>
+    <div class="rv-sec rv-resumo"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>🧾 Registros</h3><div class="sub">Escolha <b>Time todo</b> ou uma pessoa: cada registro fica salvo separado, para quem foi alinhado.</div></div><button class="btn btn-amber al-adm" onclick="window.ALIN.editar()">+ Novo registro</button></div><div class="rv-reg-chips" id="al_chips"></div><div id="al_list"></div></div>
   </div>
 </div>
 <script>
@@ -2542,20 +2543,22 @@ window.ALIN = (function(){
   }
   /* recebe registros vindos do Review (os de esclarecimento e ajustes) */
   function receber(regs){ var o = { registros: {} }; Object.keys(regs).forEach(function(id){ o.registros[id] = regs[id]; }); dados.registros = Object.assign({}, dados.registros, o.registros); return gravar(o); }
+  var NOMES_PADRAO = ['Kuka','Thiago','Felipe','Felipe Spezza','Adriele','Sharon','Amanda'];
+  function nomes(){ var n = PES.length ? PES.slice() : NOMES_PADRAO.slice(); lista().forEach(function(r){ if (r.para && r.para !== '__time' && n.indexOf(r.para) < 0) n.push(r.para); }); return n; }
+  function paraDe(r){ return r.para || '__time'; }
+  function resumoCard(r){ var h = String(r.texto||'').split('\n').filter(function(l){ return /^##/.test(l.trim()); }).map(function(l){ return l.replace(/^##\s*/,''); }); return h.length ? h.join(' · ') : String(r.texto||'').replace(/^[-•]\s*/gm,'').slice(0,160); }
   function render(){
     ouvir();
     document.querySelectorAll('#view_alinhamento .al-adm').forEach(function(e){ e.style.display = adm() ? '' : 'none'; });
     var ch = document.getElementById('al_chips'), el = document.getElementById('al_list'); if (!ch || !el) return;
-    var regs = lista(), quem = {};
-    regs.forEach(function(r){ Object.keys(r.pessoas||{}).forEach(function(p){ if ((r.pessoas[p]||'').trim()) quem[p] = 1; }); });
-    var pes = PES.filter(function(p){ return quem[p]; }).concat(Object.keys(quem).filter(function(p){ return PES.indexOf(p) < 0; }));
+    var pes = nomes(), regs = lista();
     if (filtro !== '__time' && pes.indexOf(filtro) < 0) filtro = '__time';
-    ch.innerHTML = '<button class="'+(filtro==='__time'?'on':'')+'" onclick="window.ALIN.filtrar(\'__time\')">👥 Time todo</button>' + pes.map(function(p){ return '<button class="'+(filtro===p?'on':'')+'" onclick="window.ALIN.filtrar(\''+esc(p).replace(/'/g,"\\'")+'\')">'+esc(p)+'</button>'; }).join('');
-    var ls = filtro === '__time' ? regs : regs.filter(function(r){ return ((r.pessoas||{})[filtro]||'').trim(); });
-    if (!ls.length) { el.innerHTML = '<div class="rv-vazio">Nenhum registro ainda.</div>'; return; }
+    var cont = function(p){ return regs.filter(function(r){ return paraDe(r) === p; }).length; };
+    ch.innerHTML = '<button class="'+(filtro==='__time'?'on':'')+'" onclick="window.ALIN.filtrar(\'__time\')">👥 Time todo'+(cont('__time')?' · '+cont('__time'):'')+'</button>' + pes.map(function(p){ var c = cont(p); return '<button class="'+(filtro===p?'on':'')+'" onclick="window.ALIN.filtrar(\''+esc(p).replace(/'/g,"\\'")+'\')">'+esc(p)+(c?' · '+c:'')+'</button>'; }).join('');
+    var ls = regs.filter(function(r){ return paraDe(r) === filtro; });
+    if (!ls.length) { el.innerHTML = '<div class="rv-vazio">Nenhum registro '+(filtro==='__time'?'do time todo':'de '+esc(filtro))+' ainda.'+(adm()?' Clique em <b>+ Novo registro</b> para criar.':'')+'</div>'; return; }
     el.innerHTML = '<div class="rv-reg-list">' + ls.map(function(r){
-      var s = filtro === '__time' ? String(r.texto||'').split('\n').filter(function(l){ return /^##/.test(l.trim()); }).map(function(l){ return l.replace(/^##\s*/,''); }).join(' · ') : r.pessoas[filtro];
-      return '<button class="rv-reg-card" onclick="window.ALIN.abrir(\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+(filtro!=='__time'?' · '+esc(filtro):'')+'</div><div class="t">'+esc(r.titulo||'Alinhamento')+'</div><div class="s">'+esc(s||'')+'</div></button>';
+      return '<button class="rv-reg-card" onclick="window.ALIN.abrir(\''+r.id+'\')"><div class="d">📅 '+dataBR(r.data)+' · '+(paraDe(r)==='__time'?'Time todo':esc(r.para))+'</div><div class="t">'+esc(r.titulo||'Alinhamento')+'</div><div class="s">'+esc(resumoCard(r))+'</div></button>';
     }).join('') + '</div>';
   }
   function filtrar(p){ filtro = p; render(); }
@@ -2563,33 +2566,36 @@ window.ALIN = (function(){
   function ov(html){ fechar(); var o = document.createElement('div'); o.className = 'rv-ov'; o.id = 'al_ov'; o.onclick = function(e){ if (e.target === o) fechar(); }; o.innerHTML = '<div class="rv-box">'+html+'</div>'; document.body.appendChild(o); }
   function abrir(id){
     var r = (dados.registros||{})[id]; if (!r) return;
-    var pess = r.pessoas || {}, so = filtro !== '__time' ? filtro : null, corpo;
-    if (so) corpo = '<div class="rv-pess"><h4>🗣️ O que foi alinhado com '+esc(so)+'</h4><div class="rv-pess-it">'+esc(pess[so]||'')+'</div></div><div class="rv-res-bt"><button class="btn btn-ghost" onclick="window.ALIN.filtrar(\'__time\');window.ALIN.abrir(\''+id+'\')">👥 Ver o registro do time todo</button></div>';
-    else { var ps = Object.keys(pess).filter(function(p){ return (pess[p]||'').trim(); }); corpo = blocosHTML(r.texto) + (ps.length ? '<div class="rv-pess"><h4>🗣️ Por pessoa</h4>'+ps.map(function(p){ return '<div class="rv-pess-it"><b>'+esc(p)+'</b>'+esc(pess[p])+'</div>'; }).join('')+'</div>' : ''); }
-    ov('<div class="top"><div><div class="rv-res-tit" style="margin:0;color:var(--laranja,#FD7400)">📅 '+dataBR(r.data)+(so?' · '+esc(so):' · Time todo')+'</div><h3>'+esc(r.titulo||'Alinhamento')+'</h3></div><div style="display:flex;gap:6px">'+(adm()?'<button class="btn btn-ghost" onclick="window.ALIN.editar(\''+id+'\')">✏️ Editar</button>':'')+'<button class="btn btn-ghost" onclick="window.ALIN.fechar()">✕</button></div></div>' + corpo);
+    var pess = r.pessoas || {}, ps = Object.keys(pess).filter(function(p){ return (pess[p]||'').trim(); });
+    var corpo = blocosHTML(r.texto) + (ps.length ? '<div class="rv-pess"><h4>🗣️ Pontos de cada um</h4>'+ps.map(function(p){ return '<div class="rv-pess-it"><b>'+esc(p)+'</b>'+esc(pess[p])+'</div>'; }).join('')+'</div>' : '');
+    ov('<div class="top"><div><div class="rv-res-tit" style="margin:0;color:var(--laranja,#FD7400)">📅 '+dataBR(r.data)+' · '+(paraDe(r)==='__time'?'👥 Time todo':'👤 '+esc(r.para))+'</div><h3>'+esc(r.titulo||'Alinhamento')+'</h3></div><div style="display:flex;gap:6px">'+(adm()?'<button class="btn btn-ghost" onclick="window.ALIN.editar(\''+id+'\')">✏️ Editar</button>':'')+'<button class="btn btn-ghost" onclick="window.ALIN.fechar()">✕</button></div></div>' + corpo);
   }
+  function campoPessoas(pess){ return nomes().map(function(p){ return '<div style="margin-bottom:6px"><div style="font-size:12.5px;font-weight:700;margin:6px 0 3px">'+esc(p)+'</div><textarea class="al_p" data-p="'+esc(p)+'" rows="2">'+esc((pess||{})[p]||'')+'</textarea></div>'; }).join(''); }
+  function trocaPara(){ var v = document.getElementById('al_para').value, w = document.getElementById('al_pw'); if (w) w.style.display = v === '__time' ? '' : 'none'; }
   function editar(id){
     if (!adm()) return;
-    var r = id ? ((dados.registros||{})[id] || {}) : { data: new Date().toISOString().slice(0,10), pessoas: {} };
-    var pess = r.pessoas || {}, nomes = PES.slice(); Object.keys(pess).forEach(function(p){ if (nomes.indexOf(p) < 0) nomes.push(p); });
+    var r = id ? ((dados.registros||{})[id] || {}) : { data: new Date().toISOString().slice(0,10), para: filtro, pessoas: {} };
+    var para = paraDe(r);
     ov('<div class="top"><h3>'+(id?'✏️ Editar registro':'+ Novo registro')+'</h3><button class="btn btn-ghost" onclick="window.ALIN.fechar()">✕</button></div>' +
-      '<label>Data da reunião</label><input type="date" id="al_data" value="'+esc(r.data||'')+'">' +
-      '<label>Título</label><input id="al_tit" value="'+esc(r.titulo||'')+'" placeholder="Ex.: Esclarecimento e ajustes · Pós-venda e CS">' +
-      '<label>O que foi alinhado com o time</label><textarea id="al_txt" rows="10" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">'+esc(r.texto||'')+'</textarea>' +
-      '<label>O que foi alinhado com cada pessoa (deixe em branco quem não teve ponto)</label>' + nomes.map(function(p){ return '<div style="margin-bottom:6px"><div style="font-size:12.5px;font-weight:700;margin:6px 0 3px">'+esc(p)+'</div><textarea class="al_p" data-p="'+esc(p)+'" rows="2">'+esc(pess[p]||'')+'</textarea></div>'; }).join('') +
+      '<label>Para quem</label><select id="al_para" onchange="window.ALIN.trocaPara()" style="width:100%;border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--border)"><option value="__time"'+(para==='__time'?' selected':'')+'>👥 Time todo</option>'+nomes().map(function(p){ return '<option value="'+esc(p)+'"'+(para===p?' selected':'')+'>👤 '+esc(p)+'</option>'; }).join('')+'</select>' +
+      '<label>Data</label><input type="date" id="al_data" value="'+esc(r.data||'')+'">' +
+      '<label>Título</label><input id="al_tit" value="'+esc(r.titulo||'')+'" placeholder="Ex.: Esclarecimento e ajustes">' +
+      '<label>O que foi alinhado</label><textarea id="al_txt" rows="10" placeholder="## Título do bloco&#10;- ponto importante&#10;- outro ponto">'+esc(r.texto||'')+'</textarea>' +
+      '<div id="al_pw" style="display:'+(para==='__time'?'':'none')+'"><label>Pontos que cada um trouxe (opcional)</label>' + campoPessoas(r.pessoas) + '</div>' +
       '<div class="rv-res-bt">'+(id?'<button class="btn btn-ghost" style="margin-right:auto" onclick="window.ALIN.apagar(\''+id+'\')">🗑 Apagar</button>':'')+'<button class="btn btn-ghost" onclick="window.ALIN.fechar()">Cancelar</button><button class="btn btn-amber" onclick="window.ALIN.salvar(\''+(id||'')+'\')">💾 Salvar</button></div>');
   }
   function salvar(id){
-    var pessoas = {}; document.querySelectorAll('#al_ov .al_p').forEach(function(t){ var v = t.value.trim(); if (v) pessoas[t.getAttribute('data-p')] = v; });
-    var reg = { data: document.getElementById('al_data').value || new Date().toISOString().slice(0,10), titulo: document.getElementById('al_tit').value.trim(), texto: document.getElementById('al_txt').value, pessoas: pessoas, ts: Date.now() };
+    var para = document.getElementById('al_para').value, pessoas = {};
+    if (para === '__time') document.querySelectorAll('#al_ov .al_p').forEach(function(t){ var v = t.value.trim(); if (v) pessoas[t.getAttribute('data-p')] = v; });
+    var reg = { para: para, data: document.getElementById('al_data').value || new Date().toISOString().slice(0,10), titulo: document.getElementById('al_tit').value.trim(), texto: document.getElementById('al_txt').value, pessoas: pessoas, ts: Date.now() };
     var o = { registros: {} }, nid = 'al_' + Date.now();
     if (id) o.registros[id] = { _apagado: true };
     o.registros[nid] = reg;
     dados.registros = Object.assign({}, dados.registros, o.registros);
-    gravar(o).then(render); fechar(); render();
+    filtro = para; gravar(o).then(render); fechar(); render();
   }
   function apagar(id){ if (!confirm('Apagar este registro?')) return; var o = { registros: {} }; o.registros[id] = { _apagado: true }; dados.registros = Object.assign({}, dados.registros, o.registros); gravar(o).then(render); fechar(); render(); }
-  return { render:render, filtrar:filtrar, abrir:abrir, editar:editar, salvar:salvar, apagar:apagar, fechar:fechar, receber:receber };
+  return { render:render, filtrar:filtrar, abrir:abrir, editar:editar, salvar:salvar, apagar:apagar, fechar:fechar, receber:receber, trocaPara:trocaPara };
 })();
 </script>
 <script>
@@ -2716,7 +2722,7 @@ window.REV = (function(){
     var mv = {}, o = {};
     Object.keys(dados).filter(function(k){ return /^\d{4}-\d{2}$/.test(k); }).forEach(function(m){ var r = (dados[m]||{}).registros || {};
       Object.keys(r).forEach(function(id){ var x = r[id]; if (!x || x._apagado || !(x.tipo === 'extra' || id === 'reg_1812')) return;
-        var c = Object.assign({}, x); delete c.tipo; if (id === 'reg_1812' && /alinhamento/i.test(c.titulo||'')) c.titulo = 'Esclarecimento e ajustes · Pós-venda e CS';
+        var c = Object.assign({}, x); delete c.tipo; c.para = '__time'; if (id === 'reg_1812' && /alinhamento/i.test(c.titulo||'')) c.titulo = 'Esclarecimento e ajustes · Pós-venda e CS';
         mv[id] = c; o[m] = o[m] || { registros: {} }; o[m].registros[id] = { _apagado: true }; }); });
     if (!Object.keys(mv).length) return;
     movendo = true;
@@ -2793,10 +2799,13 @@ window.REV = (function(){
     try { renderResumo(); } catch(e) {}
     var pr = document.getElementById('rv_prox'); pr.innerHTML = '📅 Toda <b>1ª segunda do mês às 14h</b> · cada um registra a sua dificuldade antes da reunião';
     // dificuldades
-    var its = lst(mesSel, 'itens'), grupos = {};
-    its.sort(function(a,b){ return (a.ts||0) - (b.ts||0); }).forEach(function(x){ (grupos[x.area] = grupos[x.area] || []).push(x); });
-    document.getElementById('rv_itens').innerHTML = its.length ? Object.keys(grupos).map(function(g){ return '<div class="rv-grp"><h4>'+esc(g)+' · '+grupos[g].length+'</h4>'+grupos[g].map(function(x){
-      return '<div class="rv-it'+(x.discutido?' ok':'')+'"><div class="tx"><b>'+esc(x.titulo)+'</b>'+(x.exemplo?'<div>'+esc(x.exemplo)+'</div>':'')+(x.sugestao?'<div>💡 '+esc(x.sugestao)+'</div>':'')+'<small>'+esc(x.por||'')+(x.discutido?' · ✅ discutido na reunião':'')+'</small></div>'+
+    /* cada pessoa tem o seu 360 Review: nome · cargo. O liderado vê só o dele; a gestora vê todos, separados por pessoa. */
+    var sp = document.getElementById('rv_pessoa');
+    if (sp) { var euN = eu(), todos = PES.length ? PES : Object.keys(CARGO_RV).filter(function(n){ return n !== 'Ana'; }), ops = adm() ? ['Ana'].concat(todos) : [euN]; var atual = sp.value; sp.innerHTML = ops.map(function(p){ return '<option value="'+esc(p)+'">'+esc(rotPessoa(p))+'</option>'; }).join(''); if (atual && ops.indexOf(atual) > -1) sp.value = atual; sp.disabled = !adm(); }
+    var its = lst(mesSel, 'itens').filter(function(x){ return adm() || (x.pessoa || x.por) === eu(); }), grupos = {};
+    its.sort(function(a,b){ return (a.ts||0) - (b.ts||0); }).forEach(function(x){ var g = x.pessoa || x.por || 'Sem nome'; (grupos[g] = grupos[g] || []).push(x); });
+    document.getElementById('rv_itens').innerHTML = its.length ? Object.keys(grupos).map(function(g){ return '<div class="rv-grp"><h4>👤 '+esc(rotPessoa(g))+' · '+grupos[g].length+'</h4>'+grupos[g].map(function(x){
+      return '<div class="rv-it'+(x.discutido?' ok':'')+'"><div class="tx"><b>'+esc(x.titulo)+'</b> <span class="rv-tag">'+esc(x.area||'')+'</span>'+(x.exemplo?'<div>'+esc(x.exemplo)+'</div>':'')+(x.sugestao?'<div>💡 '+esc(x.sugestao)+'</div>':'')+'<small>'+esc(x.por||'')+(x.discutido?' · ✅ discutido na reunião':'')+'</small></div>'+
         (adm() ? '<button onclick="window.REV.discutir(\''+x.id+'\')">'+(x.discutido?'Reabrir':'✓ Discutido')+'</button>' : '')+
         ((adm() || x.por === eu()) ? '<button onclick="window.REV.apagarItem(\''+x.id+'\')">🗑</button>' : '')+'</div>'; }).join('')+'</div>'; }).join('') : '<div class="rv-vazio">Nenhuma dificuldade registrada para '+nomeMes(mesSel)+' ainda.</div>';
     // pauta
@@ -2816,12 +2825,15 @@ window.REV = (function(){
     var sis = its.filter(function(x){ return /^Sistemas/.test(x.area); });
     document.getElementById('rv_gus').innerHTML = sis.length ? '<div class="rv-it"><div class="tx" id="rv_gus_tx" style="white-space:pre-wrap">'+esc(textoGus(sis))+'</div><button onclick="window.REV.copiarGus()">📋 Copiar</button></div>' : '<div class="rv-vazio">Nenhuma dificuldade de sistema neste mês.</div>';
   }
-  function textoGus(sis){ return 'Oi, Gustavo! Pontos do Ello 360 Review de ' + nomeMes(mesSel) + ' sobre sistemas:\n\n' + sis.map(function(x, i){ return (i+1) + '. ' + x.titulo + (x.exemplo ? '\n   Exemplo: ' + x.exemplo : '') + (x.sugestao ? '\n   Sugestão: ' + x.sugestao : '') + '\n   (trazido por ' + (x.por||'') + ')'; }).join('\n\n'); }
+  function textoGus(sis){ return 'Oi, Gustavo! Pontos do Ello 360 Review de ' + nomeMes(mesSel) + ' sobre sistemas:\n\n' + sis.map(function(x, i){ return (i+1) + '. ' + x.titulo + (x.exemplo ? '\n   Exemplo: ' + x.exemplo : '') + (x.sugestao ? '\n   Sugestão: ' + x.sugestao : '') + '\n   (trazido por ' + ((x.pessoa||x.por)||'') + ')'; }).join('\n\n'); }
   function copiarGus(){ var t = document.getElementById('rv_gus_tx').textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert('Copiado! É só colar no WhatsApp do Gustavo.'); }); else prompt('Copie:', t); }
+  var CARGO_RV = { 'Ana':'Gestora de Pós-Venda', 'Amanda':'Onboard', 'Sharon':'CS', 'Adriele':'CS', 'Thiago':'Gestor de usinas', 'Kuka':'Gestor de usinas', 'Felipe':'Comercial', 'Felipe Spezza':'Consultor Pós-Venda N1' };
+  function rotPessoa(p){ return p + (CARGO_RV[p] ? ' · ' + CARGO_RV[p] : ''); }
   function addItem(){
     var t = document.getElementById('rv_tit').value.trim(); if (!t){ alert('Escreva qual é a dificuldade.'); return; }
     var id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-    setM('itens', id, { area: document.getElementById('rv_area').value, titulo: t, exemplo: document.getElementById('rv_ex').value.trim(), sugestao: document.getElementById('rv_sug').value.trim(), por: eu(), ts: Date.now() }).then(render);
+    var quem = (document.getElementById('rv_pessoa') || {}).value || eu();
+    setM('itens', id, { pessoa: quem, cargo: CARGO_RV[quem] || '', area: document.getElementById('rv_area').value, titulo: t, exemplo: document.getElementById('rv_ex').value.trim(), sugestao: document.getElementById('rv_sug').value.trim(), por: eu(), ts: Date.now() }).then(render);
     ['rv_tit','rv_ex','rv_sug'].forEach(function(i){ document.getElementById(i).value = ''; });
   }
   function discutir(id){ var x = ((dados[mesSel]||{}).itens||{})[id]; if (!x) return; setM('itens', id, {discutido: !x.discutido}).then(render); }
@@ -2841,7 +2853,7 @@ window.REV = (function(){
     var h = '<!doctype html><html><head><meta charset="utf-8"><title>Ello 360 Review – '+nomeMes(mesSel)+'</title><style>body{font-family:Arial,sans-serif;color:#0f2a33;margin:24px}h1{margin:0;font-size:22px;text-transform:capitalize}.t{border-bottom:4px solid #F7941D;padding-bottom:8px;margin-bottom:14px}h2{font-size:15px;background:#004258;color:#fff;padding:5px 9px;border-radius:4px}li{margin-bottom:6px;font-size:13px}small{color:#678}</style></head><body>'+
       '<div class="t"><h1>Ello 360 Review · '+nomeMes(mesSel)+'</h1><small>Processos e dificuldades do pós-venda</small></div>'+
       ((dados[mesSel]||{}).resumo ? '<h2>Resumo da reunião</h2>' + String(dados[mesSel].resumo.texto||'').split('\n').map(function(l){ l = l.trim(); if (!l) return ''; return /^##/.test(l) ? '<h3 style="margin:10px 0 4px;font-size:14px">'+esc(l.replace(/^##\s*/,''))+'</h3>' : '<div style="margin-left:12px">• '+esc(l.replace(/^[-•]\s*/,''))+'</div>'; }).join('') : '')+
-      '<h2>Dificuldades trazidas</h2><ul>'+its.map(function(x){ return '<li><b>['+esc(x.area)+'] '+esc(x.titulo)+'</b>'+(x.exemplo?'<br>'+esc(x.exemplo):'')+(x.sugestao?'<br>💡 '+esc(x.sugestao):'')+'<br><small>'+esc(x.por||'')+'</small></li>'; }).join('')+'</ul>'+
+      '<h2>Dificuldades trazidas</h2><ul>'+its.map(function(x){ return '<li><b>['+esc(rotPessoa(x.pessoa||x.por||''))+' · '+esc(x.area)+'] '+esc(x.titulo)+'</b>'+(x.exemplo?'<br>'+esc(x.exemplo):'')+(x.sugestao?'<br>💡 '+esc(x.sugestao):'')+'<br><small>'+esc(x.por||'')+'</small></li>'; }).join('')+'</ul>'+
       '<h2>Pauta</h2><ul>'+PAUTA.map(function(p){ var v = pa[p[0]]||{}; return '<li><b>'+(v.ok?'✔ ':'')+p[1]+'</b>'+(v.nota?'<br>'+esc(v.nota):'')+'</li>'; }).join('')+'</ul>'+
       '<h2>Decisões</h2><ul>'+decs.map(function(d){ return '<li><b>'+esc(d.texto)+'</b><br><small>'+esc(d.resp||'')+(d.prazo?' · até '+d.prazo.split('-').reverse().join('/'):'')+(d.feita?' · feita':'')+'</small></li>'; }).join('')+'</ul>'+
       '<script>setTimeout(function(){print()},300)<\/script></body></html>';
