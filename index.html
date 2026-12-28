@@ -1821,7 +1821,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 28/12 · 15h40</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 28/12 · 15h45</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -4974,7 +4974,8 @@ const nuvemOO = window.ELLO_NUVEM(STORAGE_KEY, 'one_on_one', function(){
   const n = getConversas(pessoaAtual).length;
   if (convAtual > n - 1) convAtual = Math.max(0, n - 1);
   try { if (n) { renderHistoryNav(); renderForm(); } } catch(e) {}
-}, function(){ /* nuvem carregada */ try { ooRegistrarPapelKuka(); } catch(e) {} });
+}, function(){ /* nuvem carregada */ try { ooRegistrarPapelKuka(); } catch(e) {}
+  try { const sel = document.getElementById('personSelect'), v = document.getElementById('view_oneone'); if (ooSouAdmin() && v && v.classList.contains('active') && sel && !sel.value) voltarPainel(); } catch(e) {} });
 function getConversas(pessoa) { const d = getData(); return d[pessoa] || []; }
 function saveConversa(pessoa, idx, conv) {
   const d = getData();
@@ -5535,8 +5536,15 @@ function ooMeuNome(){
   const c = nz(u.nome || String(u.email||'').split('@')[0]);
   return (MEMBROS.find(m => nz(m.nome) === c) || MEMBROS.filter(m => c.indexOf(nz(m.nome)) === 0).sort((a,b) => nz(b.nome).length - nz(a.nome).length)[0] || {}).nome || '';
 }
+let ooModoLiderado = false;
 function entrarOO(){
-  const adm = ooSouAdmin(), bar = document.querySelector('#view_oneone .person-select-bar'), pdf = document.querySelector('#view_oneone .tool-subbar .btn-ghost');
+  const u = window.APPAUTH && window.APPAUTH.usuarioAtual;
+  if (!u) return; /* login ainda carregando: espera o userAuthed */
+  const adm = ooSouAdmin();
+  /* se antes tinha aberto como liderado (ex.: tela aberta antes do login terminar) e agora é admin, volta para o painel */
+  if (adm && ooModoLiderado) { ooModoLiderado = false; const hn = document.getElementById('historyNav'); if (hn) hn.style.display = ''; try { voltarPainel(); } catch(e) {} }
+  if (!adm) ooModoLiderado = true;
+  const bar = document.querySelector('#view_oneone .person-select-bar'), pdf = document.querySelector('#view_oneone .tool-subbar .btn-ghost');
   if(bar) bar.style.display = adm ? '' : 'none'; if(pdf) pdf.style.display = adm ? '' : 'none';
   if(!adm){ document.getElementById('historyNav').style.display = 'none'; renderLiderado(); }
 }
@@ -5703,6 +5711,7 @@ popularSelect();
   window.OO.trocarTema = trocarTema;
   window.OO.converterV2 = converterV2;
   window.OO.entrar = entrarOO;
+  window.addEventListener('userAuthed', function(){ const v = document.getElementById('view_oneone'); if (v && v.classList.contains('active')) entrarOO(); });
   window.OO.voltarPainel = voltarPainel;
   window.OO.autosave = autosave;
   window.OO.emptyStateHTML = emptyStateHTML;
