@@ -1821,7 +1821,7 @@ window.APPAUTH = window.APPAUTH || {};
   </button>
   </div>
   <div class="drawer-foot">
-    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 22/12 · 13h10</div>
+    <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;">Versão 28/12 · 15h40</div>
     <div id="drawerUserInfo" style="margin-bottom:10px; color:rgba(255,255,255,0.7); font-size:12px;"></div>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.EQUIPE.abrirAdmin()" title="Quem está no time em todas as abas">👥 Equipe</button>
     <button class="tr-btn-delete admin-only" style="width:100%; justify-content:center; display:none; margin-bottom:8px;" onclick="window.ELLO_BACKUP()" title="Baixa um arquivo com todos os dados da plataforma">⬇️ Baixar backup</button>
@@ -5074,13 +5074,30 @@ function onPersonChange() {
 function ooDiasDesde(iso){ if(!iso) return null; return Math.floor((Date.now() - new Date(iso+'T12:00:00').getTime())/86400000); }
 function ooProx(nome, apos){ try { return window.AGENDA && window.AGENDA.proximoOO ? window.AGENDA.proximoOO(nome, apos) : null; } catch(e){ return null; } }
 function ooDataBR(ts){ return ts ? new Date(ts).toLocaleDateString('pt-BR',{weekday:'short', day:'2-digit', month:'2-digit'}) + ' ' + new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : ''; }
+/* Status pelo que está na agenda: só fica atrasado se passou um One-on-One agendado depois do último feito.
+   Feriados pulados na agenda (Natal, Ano-Novo) não contam como atraso. Sem agenda, vale a regra dos 15 dias. */
+function ooStatus(nome, ultIso){
+  if (!ultIso) return ['nunca','Ainda sem 1:1','#8db0b3'];
+  const dias = ooDiasDesde(ultIso), DIA = 86400000;
+  const tem = !!(window.AGENDA && window.AGENDA.proximoOO);
+  if (tem) {
+    const prox = ooProx(nome, new Date(ultIso+'T23:59:59').getTime());
+    if (prox) {
+      if (prox < Date.now() - DIA || dias > 35) return ['atr','Atrasado · '+dias+' dias','#ff6b6b'];
+      if (false) return ['atr','Atrasado · era '+new Date(prox).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),'#ff6b6b'];
+      if (prox - Date.now() < 3*DIA) return ['perto','Próximo em breve · há '+dias+' dia'+(dias===1?'':'s'),'#f5a524'];
+      return ['ok','Em dia · há '+dias+' dia'+(dias===1?'':'s'),'#3ee39a'];
+    }
+  }
+  return dias > 16 ? ['atr','Atrasado · '+dias+' dias','#ff6b6b'] : dias > 12 ? ['perto','Vence em breve · '+dias+' dias','#f5a524'] : ['ok','Em dia · há '+dias+' dia'+(dias===1?'':'s'),'#3ee39a'];
+}
 function painelHTML(){
   try { window.FEED && window.FEED.carregar && window.FEED.carregar(); window.DAILY && window.DAILY.carregar && window.DAILY.carregar(); } catch(e) {}
   const cards = MEMBROS.filter(m => !m.oculto).map(m => {
     const convs = getConversas(m.nome).filter(c => c && c.meta_data).sort((a,b) => a.meta_data.localeCompare(b.meta_data));
     const ult = convs[convs.length-1], dias = ult ? ooDiasDesde(ult.meta_data) : null, prox = ooProx(m.nome);
     const abertas = ult ? (ult.acoes||[]).filter(a => a && a.texto && !a.done).length : 0;
-    const st = !ult ? ['nunca','Ainda sem 1:1','#8db0b3'] : dias > 16 ? ['atr','Atrasado · '+dias+' dias','#ff6b6b'] : dias > 12 ? ['perto','Vence em breve · '+dias+' dias','#f5a524'] : ['ok','Em dia · há '+dias+' dia'+(dias===1?'':'s'),'#3ee39a'];
+    const st = ooStatus(m.nome, ult && ult.meta_data);
     const pulso = ult && ult.pulso_retencao ? ult.pulso_retencao : null;
     return `<button type="button" class="oo-pcard" onclick="window.OO.abrirPessoa('${m.nome.replace(/'/g,"\\'")}')" style="border-top-color:${st[2]}">
       <div class="oo-ph"><span class="oo-av" style="background:${m.cor||'#FD7400'}">${m.ini||m.nome.slice(0,2).toUpperCase()}</span><b>${m.nome}</b><span class="oo-st" style="color:${st[2]}">● ${st[1]}</span></div>
@@ -5089,9 +5106,9 @@ function painelHTML(){
       <div class="oo-pl"><span>Combinados em aberto</span><b style="${abertas?'color:#f5a524':''}">${abertas}</b></div>
       <div class="oo-pl"><span>Pulso de permanência</span><b>${pulso ? '●'.repeat(pulso)+'<span style="opacity:.25">'+'●'.repeat(5-pulso)+'</span>' : '—'}</b></div>
     </button>`; }).join('');
-  const atr = MEMBROS.filter(m => { const c = getConversas(m.nome).filter(x=>x&&x.meta_data); if(!c.length) return true; const u = c.map(x=>x.meta_data).sort().pop(); return ooDiasDesde(u) > 16; }).length;
+  const atr = MEMBROS.filter(m => { const c = getConversas(m.nome).filter(x=>x&&x.meta_data); if(!c.length) return true; const u = c.map(x=>x.meta_data).sort().pop(); return ooStatus(m.nome, u)[0] === 'atr'; }).length;
   return `<div class="oo-painel">
-    <div class="oo-ptop"><div><div class="fh-title">One-on-Ones do time</div><div class="fh-desc">Ritmo quinzenal: cada pessoa tem uma conversa a cada 15 dias. ${atr ? '<b style="color:#ff6b6b">'+atr+' pessoa'+(atr>1?'s':'')+' sem 1:1 há mais de 15 dias.</b>' : '<b style="color:#3ee39a">Todo mundo em dia! 🎉</b>'}</div></div>
+    <div class="oo-ptop"><div><div class="fh-title">One-on-Ones do time</div><div class="fh-desc">Ritmo quinzenal, conforme a agenda (feriados pulados não contam como atraso). ${atr ? '<b style="color:#ff6b6b">'+atr+' pessoa'+(atr>1?'s':'')+' com One-on-One atrasado na agenda.</b>' : '<b style="color:#3ee39a">Todo mundo em dia! 🎉</b>'}</div></div>
     <button class="btn btn-amber" onclick="mostrarTool('agenda'); setTimeout(function(){ window.AGENDA && window.AGENDA.oneOnes && window.AGENDA.oneOnes(); }, 300)">📅 Ajustar horários na agenda</button></div>
     <div class="oo-pgrid">${cards}</div></div>`;
 }
